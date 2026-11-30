@@ -17,7 +17,7 @@ permissions:
 jobs:
   automerge:
     if: ${{ github.actor == 'dependabot[bot]' }}
-    uses: modeled-information-format/.github/.github/workflows/reusable-dependabot-automerge.yml@c72b3fae829318990ba3da9b9d5ea0671ac5151f # reusable-dependabot-automerge.yml @ .github main
+    uses: modeled-information-format/.github/.github/workflows/reusable-dependabot-automerge.yml@2b830628985b935875a8d954740f10758868c9ee # reusable-dependabot-automerge.yml @ .github main
     with:
       update-types: patch
     secrets:
