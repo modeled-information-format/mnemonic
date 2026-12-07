@@ -15,6 +15,6 @@ jobs:
     permissions:
       contents: read
       issues: write
-    uses: modeled-information-format/.github/.github/workflows/reusable-label-sync.yml@2b830628985b935875a8d954740f10758868c9ee
+    uses: modeled-information-format/.github/.github/workflows/reusable-label-sync.yml@ce96285029d0da7308e6d3c1e39a6922a99bf374
     with:
       local-labels: .github/labels.yml   # merged over the org set; absent file = org set only
