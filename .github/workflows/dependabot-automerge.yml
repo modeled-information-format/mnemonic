@@ -26,6 +26,6 @@ permissions:
 jobs:
   automerge:
     # modeled-information-format/.github main @ 035f08d
-    uses: modeled-information-format/.github/.github/workflows/reusable-dependabot-automerge.yml@035f08dc82b11a1570539a0fe1627da242a79b90
+    uses: modeled-information-format/.github/.github/workflows/reusable-dependabot-automerge.yml@a3adc33ab363cb153693639a4129d2d294a57e4d
     secrets:
       app-private-key: ${{ secrets.AUTOMERGE_CLIENT_APP_PRIVATE_KEY }}
