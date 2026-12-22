@@ -1,24 +1,31 @@
 ---
 name: Dependabot auto-merge
 
-# Thin caller of the org reusable (pinned to .github main). Approves + auto-merges
-# patch Dependabot updates via the org automerge App; minor/major stay manual. Repo
-# settings (allow_auto_merge + branch protection) are applied out-of-band by
-# docs/onboarding/org/dependabot-automerge-settings.sh in the .github repo.
+# Thin caller of the org reusable. It approves and arms Dependabot PRs whose
+# updates are allowed (patch, minor, org SHA re-pins, image digest bumps) and
+# keeps them up to date with main, so they merge without a person. How it works:
+# https://github.com/modeled-information-format/.github/blob/main/docs/runbooks/dependabot-automerge-runbook.md
 
-on:
-  pull_request_target:
-    types: [opened, synchronize, reopened]
+"on":
+  # Deliberately no pull_request trigger. GitHub blocks pull_request_target on
+  # public repositories, and a pull_request run that Dependabot triggers cannot
+  # read the Actions secret. These three events can, and the job runs only on
+  # main, so it never runs a PR's or another branch's copy of the workflow.
+  push:
+    branches: [main]
+  schedule:
+    - cron: '1-59/15 * * * *'
+  workflow_dispatch:
 
 permissions:
   contents: read
   pull-requests: read
+  checks: read
+  statuses: read
 
 jobs:
   automerge:
-    if: ${{ github.actor == 'dependabot[bot]' }}
-    uses: modeled-information-format/.github/.github/workflows/reusable-dependabot-automerge.yml@ce96285029d0da7308e6d3c1e39a6922a99bf374 # reusable-dependabot-automerge.yml @ .github main
-    with:
-      update-types: patch
+    # modeled-information-format/.github main @ 16765ca
+    uses: modeled-information-format/.github/.github/workflows/reusable-dependabot-automerge.yml@16765ca4687425bc7c846e9a4e774511a56c657e
     secrets:
       app-private-key: ${{ secrets.AUTOMERGE_CLIENT_APP_PRIVATE_KEY }}
