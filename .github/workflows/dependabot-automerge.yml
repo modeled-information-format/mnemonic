@@ -9,10 +9,18 @@ name: Dependabot auto-merge
 "on":
   # Deliberately no pull_request trigger. GitHub blocks pull_request_target on
   # public repositories, and a pull_request run that Dependabot triggers cannot
-  # read the Actions secret. These three events can, and the job runs only on
-  # main, so it never runs a PR's or another branch's copy of the workflow.
+  # read the Actions secret. These events can, and the job runs only on main,
+  # so it never runs a PR's or another branch's copy of the workflow.
   push:
     branches: [main]
+  # When this repo's pull-request workflows finish. This is what picks up a
+  # newly opened Dependabot PR promptly; the schedule is a backstop, because
+  # GitHub delivers it hours late. The names are the workflows that carry the
+  # required checks and must match each workflow's `name:` exactly. The job
+  # reads nothing from the run that triggered it.
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
   schedule:
     - cron: '1-59/15 * * * *'
   workflow_dispatch:
@@ -25,7 +33,7 @@ permissions:
 
 jobs:
   automerge:
-    # modeled-information-format/.github main @ 035f08d
-    uses: modeled-information-format/.github/.github/workflows/reusable-dependabot-automerge.yml@035f08dc82b11a1570539a0fe1627da242a79b90
+    # modeled-information-format/.github main @ ce770d2
+    uses: modeled-information-format/.github/.github/workflows/reusable-dependabot-automerge.yml@ce770d2dcd206a73a4a75dcf29d2ba31c1881acc
     secrets:
       app-private-key: ${{ secrets.AUTOMERGE_CLIENT_APP_PRIVATE_KEY }}
