@@ -27,7 +27,7 @@ updates:
     groups:
       pip-0x:
         patterns:
-          - "ruamel.yaml"
+          - "ruamel-yaml"
         update-types:
           - "minor"
       pip-patch:
@@ -39,7 +39,7 @@ updates:
         patterns:
           - "*"
         exclude-patterns:
-          - "ruamel.yaml"
+          - "ruamel-yaml"
         update-types:
           - "minor"
 
