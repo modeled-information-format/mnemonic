@@ -1,3 +1,9 @@
+---
+diataxis_type: reference
+title: "Reference: org governance & release runbooks"
+description: "The organization's governance, CI and release runbooks that this repository follows."
+---
+
 # Reference: org governance & release runbooks
 
 This repository follows the shared governance, CI, and release process of the

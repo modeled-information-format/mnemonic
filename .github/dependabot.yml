@@ -81,3 +81,42 @@ updates:
           - "modeled-information-format/*"
         update-types:
           - "minor"
+
+  # The documentation site in site/. Astro and Starlight are left out: the
+  # organization's style guide sets one exact version of each for every site,
+  # so they change by hand when the guide does, never by an auto-merged bump.
+  - package-ecosystem: "npm"
+    directory: "/site"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "America/Chicago"
+    commit-message:
+      prefix: "chore(deps)"
+    labels:
+      - "dependencies"
+    reviewers:
+      - "zircote"
+    open-pull-requests-limit: 10
+    ignore:
+      - dependency-name: "astro"
+      - dependency-name: "@astrojs/starlight"
+    groups:
+      npm-0x:
+        patterns:
+          - "starlight-llms-txt"
+        update-types:
+          - "minor"
+      npm-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "patch"
+      npm-minor:
+        patterns:
+          - "*"
+        exclude-patterns:
+          - "starlight-llms-txt"
+        update-types:
+          - "minor"

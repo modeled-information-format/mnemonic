@@ -1,0 +1,29 @@
+{
+  "name": "mnemonic-site",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check-links": "node scripts/check-links.mjs"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "7.4.0",
+    "@astrojs/starlight": "0.43.4",
+    "astro": "7.5.3"
+  },
+  "devDependencies": {
+    "starlight-llms-txt": "0.12.0"
+  },
+  "overrides": {
+    "css-what": "^8.1.0",
+    "starlight-llms-txt": {
+      "astro": "$astro"
+    },
+    "domutils": "^4.1.2"
+  }
+}

@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **[Documentation site]**: A Starlight site under `site/`, built from `docs/`
+  and deployed to <https://modeled-information-format.github.io/mnemonic/> by
+  `.github/workflows/deploy.yml`
+- **[Style checks]**: The organization's `style-gate` workflow and a
+  Structured MADR check of the decision records run on every pull request
+
+### Changed
+
+- **[Docs layout]**: `docs/` is arranged in the four Diátaxis folders
+  (`tutorials`, `how-to`, `reference`, `explanation`)
+- **[Decision records]**: Moved from `docs/adrs/adr-NNN-slug.md` to
+  `docs/adr/ADR-NNN-kebab-title.md`; ADR-008 to ADR-011 were put into
+  Structured MADR form. No decision changed
+
 ## [0.7.0] - 2026-10-08
 
 Part of the coordinated MIF (Modeled Information Format) 1.4.2 release.
@@ -74,7 +90,7 @@ error.
   - Supports BM25 keyword, vector semantic, and hybrid search modes
   - Auto-discovers memory roots from config
   - Registered collections: org-level, default, and project-level memories
-  - See [docs/semantic-search.md](docs/semantic-search.md) for details
+  - See [docs/semantic-search.md](docs/how-to/semantic-search.md) for details
 
 ### Planned
 
@@ -94,7 +110,7 @@ error.
 
 ### Removed
 
-- **[MIF Submodule]**: Git submodule `mif` (https://github.com/modeled-information-format/MIF.git)
+- **[MIF Submodule]**: Git submodule `mif` (<https://github.com/modeled-information-format/MIF.git>)
 - **[populate_fallback.py]**: Obsolete script for copying from submodule to fallback
 
 ## [0.6.0] - 2026-02-11

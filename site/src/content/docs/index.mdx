@@ -1,0 +1,89 @@
+---
+title: mnemonic
+description: "mnemonic is a memory store at MIF Level 3, delivered as a Claude Code plugin. Each memory is a Markdown file with YAML front matter, kept on the filesystem and versioned with git."
+template: splash
+hero:
+  tagline: A memory store at MIF Level 3, delivered as a plugin. Each memory is a Markdown file on the filesystem, versioned with git.
+  image:
+    html: |
+      <svg class="mif-hero" viewBox="0 0 560 480" width="560" height="480" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="mnemonic: a memory store at MIF Level 3. A chevron-M mark of two halves, machine-cyan and human-amber, meeting at one node, above the three memory types (semantic, episodic, procedural) and five of its commands: capture, recall, search, status, validate.">
+        <title>mnemonic: a memory store at MIF Level 3</title>
+        <desc>The chevron-M mark, the mnemonic wordmark, the line "Semantic. Episodic. Procedural.", and five of its commands.</desc>
+        <rect class="field" width="560" height="480" rx="20"/>
+        <rect class="frame" x="12" y="12" width="536" height="456" rx="14" stroke-width="1.5"/>
+
+        <g transform="translate(238 50) scale(1.55)" fill="none" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+          <path class="machine" d="M6 42 L6 6 L24 29"/>
+          <path class="human" d="M24 29 L42 6 L42 42"/>
+          <path class="node" d="M24 25.6 L27.4 29 L24 32.4 L20.6 29 Z" stroke="none"/>
+        </g>
+
+        <text class="primary" x="280" y="212" text-anchor="middle" font-size="46" font-weight="700" letter-spacing="0.02em">mnemonic</text>
+        <text class="secondary" x="280" y="246" text-anchor="middle" font-size="15" letter-spacing="0.03em">A memory store at MIF Level 3</text>
+        <text class="promise primary" x="280" y="292" text-anchor="middle" font-size="20" letter-spacing="-0.01em">Semantic. Episodic. Procedural.</text>
+
+        <text x="280" y="356" text-anchor="middle" font-size="15" letter-spacing="0.01em">
+          <tspan class="machine-text">capture</tspan><tspan class="muted">  ·  </tspan><tspan class="human-text">recall</tspan><tspan class="muted">  ·  </tspan><tspan class="machine-text">search</tspan>
+        </text>
+        <text x="280" y="382" text-anchor="middle" font-size="15" letter-spacing="0.01em">
+          <tspan class="human-text">status</tspan><tspan class="muted">  ·  </tspan><tspan class="machine-text">validate</tspan>
+        </text>
+
+        <text class="muted" x="280" y="438" text-anchor="middle" font-size="13" letter-spacing="0.01em">modeled-information-format.github.io/mnemonic</text>
+      </svg>
+  actions:
+    - text: Set up a first project
+      link: /mnemonic/tutorials/getting-started/
+      icon: right-arrow
+      variant: primary
+    - text: Architecture
+      link: /mnemonic/explanation/architecture/
+      icon: open-book
+      variant: secondary
+    - text: GitHub
+      link: https://github.com/modeled-information-format/mnemonic
+      icon: external
+      variant: minimal
+    - text: MIF home
+      link: https://modeled-information-format.github.io/
+      icon: external
+      variant: minimal
+    - text: Specification
+      link: https://mif-spec.dev/
+      icon: external
+      variant: minimal
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+`mnemonic` is a memory store. It keeps what an AI coding assistant learns in
+one session so that a later session can read it. Each memory is a Markdown
+file with YAML front matter, written at Level 3 of the
+[Modeled Information Format (MIF)](https://mif-spec.dev), stored on the
+filesystem and versioned with git. There is no database and no service to
+run.
+
+`mnemonic` is delivered as a plugin for Claude Code: eleven commands, ten
+skills, four agents and five hooks. This repository holds no integration for
+another client. The memory files themselves are plain text, so `rg`, `find`,
+`git` and any editor read them without the plugin.
+
+A memory has one of three types: semantic (facts and decisions), episodic
+(events and incidents) or procedural (runbooks and patterns). A custom
+ontology adds namespaces, entity types and relationships for a domain.
+
+These pages follow [Diátaxis](https://diataxis.fr/): a tutorial, how-to
+guides, reference and explanation, with the decision records beside them.
+
+<CardGrid>
+  <LinkCard title="New here? Set up a first project" href="/mnemonic/tutorials/getting-started/" description="Learning-oriented. Load the plugin, initialize mnemonic in a project, capture a first memory and recall it." />
+  <LinkCard title="Use memories from the command line" href="/mnemonic/how-to/cli-usage/" description="Task-oriented. Search, read, create, manage and validate memory files with standard tools." />
+  <LinkCard title="Define a custom ontology" href="/mnemonic/how-to/ontologies/" description="Task-oriented. Add namespaces, entity types, relationships and discovery patterns for a domain." />
+  <LinkCard title="Set up semantic search" href="/mnemonic/how-to/semantic-search/" description="Task-oriented. Optional keyword, vector and hybrid search over memories with qmd." />
+  <LinkCard title="Troubleshooting" href="/mnemonic/how-to/troubleshooting/" description="Task-oriented. Problems with installation, hooks, search, ontologies and memory files, and the fix for each." />
+  <LinkCard title="Memory validation" href="/mnemonic/reference/validation/" description="Information-oriented. The mnemonic-validate tool: checks, output formats and exit codes." />
+  <LinkCard title="Library reference" href="/mnemonic/reference/library-reference/" description="Information-oriented. The Python library modules behind the hooks and tools." />
+  <LinkCard title="Architecture" href="/mnemonic/explanation/architecture/" description="Understanding-oriented. Design principles, components, the memory model and data flow." />
+  <LinkCard title="Decisions" href="/mnemonic/adr/readme/" description="The Structured MADR records behind each choice, from filesystem-based storage onward." />
+  <LinkCard title="MIF ecosystem docs" href="https://modeled-information-format.github.io/docs/" description="The documentation of the wider MIF ecosystem, at the organization's site. The normative specification is at mif-spec.dev." />
+</CardGrid>

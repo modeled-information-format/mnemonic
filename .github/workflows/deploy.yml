@@ -1,0 +1,85 @@
+---
+name: Deploy to GitHub Pages
+
+# Builds the Astro + Starlight site in site/ from docs/ and publishes it to
+# project Pages at /mnemonic. Modeled on the deploy.yml of mif-retrieval and
+# mif-release: only GitHub-owned actions, each pinned to a full commit SHA
+# (withastro/action nests pnpm/action-setup, which the organization's Actions
+# allow-list rejects). Every pull request builds the site and checks the
+# links, and publishes nothing. A push to main builds, checks and deploys.
+# Pages must be enabled for the repository with "GitHub Actions" as the
+# source before the first push to main, or the "Configure Pages" step fails.
+
+"on":
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build site
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          # Node 24 is the current Active LTS; an exact major, never lts/*.
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      # The site has its own package.json and node_modules in site/, apart
+      # from the Python plugin.
+      - name: Install site dependencies
+        run: npm ci
+        working-directory: site
+
+      - name: Build site
+        run: npm run build
+        working-directory: site
+
+      - name: Check links in the built site
+        run: npm run check-links
+        working-directory: site
+
+      - name: Configure Pages
+        if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ./site/dist
+
+  deploy:
+    name: Deploy
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
