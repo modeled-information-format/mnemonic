@@ -86,7 +86,7 @@ export default defineConfig({
             { label: "Ontology corpus", link: "https://modeled-information-format.github.io/ontologies/" },
             { label: "Plugin marketplace", link: "https://modeled-information-format.github.io/claude-code-plugins/" },
             { label: "Structured MADR", link: "https://smadr.dev/" },
-            { label: "Specification (mif-spec.dev)", link: "https://mif-spec.dev/" },
+            { label: "Specification (mif-spec.dev)", link: "https://mif-spec.dev/introduction/" },
           ],
         },
       ],
