@@ -6,7 +6,7 @@ description: "Set up and use qmd for keyword, vector and hybrid search over mnem
 
 # Semantic Search with QMD
 
-Mnemonic integrates with [@tobilu/qmd](https://github.com/tobil4sk/qmd) for semantic vector search over your memories. This enables natural language queries and conceptual similarity matching beyond simple keyword search.
+Mnemonic integrates with [@tobilu/qmd](https://github.com/tobi/qmd) for semantic vector search over your memories. This enables natural language queries and conceptual similarity matching beyond simple keyword search.
 
 ## Overview
 
@@ -341,7 +341,7 @@ qmd search "term" -c mnemonic-project
 
 ## Further Reading
 
-- [@tobilu/qmd Documentation](https://github.com/tobil4sk/qmd)
+- [@tobilu/qmd Documentation](https://github.com/tobi/qmd)
 - [BM25 Algorithm](https://en.wikipedia.org/wiki/Okapi_BM25)
 - [Vector Embeddings Explained](https://platform.openai.com/docs/guides/embeddings)
 - [Mnemonic Search Skill](../../skills/search/SKILL.md)

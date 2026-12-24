@@ -33,6 +33,8 @@ Proposed
 
 ### Background and Problem Statement
 
+Mnemonic currently has 9 hardcoded namespaces limiting domain-specific knowledge management
+
 Mnemonic's current architecture uses 9 hardcoded namespaces (apis, blockers, context, decisions, learnings, patterns, security, testing, episodic) defined across 10+ files. This limits mnemonic's ability to:
 
 1. Support domain-specific taxonomies (medical, legal, finance)
@@ -414,7 +416,7 @@ None recorded.
 
 - **Date:** 2026-01-25
 - **Deciders:** Development Team
-- **Source:** Mnemonic currently has 9 hardcoded namespaces limiting domain-specific knowledge management
+- **Source:** Not recorded
 - **Related ADRs:** None recorded
 
 ## Audit
@@ -427,7 +429,7 @@ None recorded.
 
 | Finding | Files | Lines | Assessment |
 |---------|-------|-------|------------|
-| The record was put into Structured MADR form on 2026-12-24: front matter was written from the record's own header lines, the format's required headings were added, and a section the original did not have says "None recorded" or "Not assessed". The three option blocks keep their original points. The file moved from `docs/adrs/adr-008-custom-ontologies.md` to `docs/adr/ADR-008-custom-ontologies.md`. Paths and names inside the record are as written on 2026-01-25 | `docs/adr/ADR-008-custom-ontologies.md` | - | form only |
+| The record was put into Structured MADR form on 2026-12-24: front matter was written from the record's own header lines, the format's required headings were added, and a section the original did not have says "None recorded" or "Not assessed". The three option blocks keep their original points. The `**Context**` line of the original header now opens Background and Problem Statement. The front matter `author` is required by the format; the original named no author, so it was taken from the `**Deciders**` line. The file moved from `docs/adrs/adr-008-custom-ontologies.md` to `docs/adr/ADR-008-custom-ontologies.md`. Paths and names inside the record are as written on 2026-01-25 | `docs/adr/ADR-008-custom-ontologies.md` | - | form only |
 
 **Summary:** The decision is unchanged. Only the record's form, name and folder changed, to follow the organization's style guide. The implementation has not been audited against this record.
 

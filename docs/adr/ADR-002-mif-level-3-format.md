@@ -278,8 +278,8 @@ both; `tools/mnemonic-migrate-mif` upgrades legacy files on request.
 
 | Finding | Files | Lines | Assessment |
 |---------|-------|-------|------------|
-| The record was already in Structured MADR form. On 2026-12-24 the file moved from `docs/adrs/adr-002-mif-level-3-format.md` to `docs/adr/ADR-002-mif-level-3-format.md`, and the `related` list and the links to other records took the new file names. The status line of the 2026-10-08 entry read "Accepted (amended for MIF 1.4.2)" and now reads "Compliant (accepted; amended for MIF 1.4.2)", so that it opens with one of the four audit status values of the format; its findings are unchanged. | `docs/adr/ADR-002-mif-level-3-format.md` | - | name, folder and links only |
+| The record was already in Structured MADR form. On 2026-12-24 the file moved from `docs/adrs/adr-002-mif-level-3-format.md` to `docs/adr/ADR-002-mif-level-3-format.md`, and the `related` list and the links to other records took the new file names. The status line of the 2026-10-08 entry was reworded to satisfy the Structured MADR validator, which accepts only Pending, Compliant, Non-Compliant or Partial as the first word. After the Status label it read, verbatim, "Accepted (amended for MIF 1.4.2)" and now opens with "Compliant", the word that entry's own findings support: they say the text was corrected and that writers emit the 1.4.2 forms. Its findings and action are unchanged. | `docs/adr/ADR-002-mif-level-3-format.md` | - | name, folder, links and one audit status line |
 
-**Summary:** The decision is unchanged. Only the record's name, folder and links changed, to follow the organization's style guide. The status is carried over from the entry of 2026-10-08; the implementation was not audited again.
+**Summary:** The decision is unchanged. The record's name, folder and links changed, and the status line of the 2026-10-08 Audit entry was reworded, to follow the organization's style guide and its validator. The status is carried over from the entry of 2026-10-08; the implementation was not audited again.
 
 **Action Required:** None.

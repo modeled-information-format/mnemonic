@@ -106,7 +106,7 @@ if __name__ == "__main__":
 - Use ATX-style headers (`#`)
 - Code blocks must have language tags
 - Tables should be properly aligned
-- New and changed files pass markdownlint with the repository's `.markdownlint.json`; line length is not limited
+- The repository's `.markdownlint.json` is the organization's markdownlint configuration; it does not limit line length. No workflow runs markdownlint, and `make lint` runs it only when it is installed
 
 ### Style
 

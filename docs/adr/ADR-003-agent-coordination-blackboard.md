@@ -228,8 +228,8 @@ Extending blackboard files achieves coordination without new infrastructure:
 
 | Finding | Files | Lines | Assessment |
 |---------|-------|-------|------------|
-| The record was already in Structured MADR form. On 2026-12-24 the file moved from `docs/adrs/adr-003-agent-coordination-blackboard.md` to `docs/adr/ADR-003-agent-coordination-blackboard.md`, and the `related` list and the links to other records took the new file names. Wording: in item 4 under Primary Decision Drivers, the adjective before "context transfer" is on the banned-word list of the organization's style guide and became "smooth". | `docs/adr/ADR-003-agent-coordination-blackboard.md` | - | name, folder and links only |
+| The record was already in Structured MADR form. On 2026-12-24 the file moved from `docs/adrs/adr-003-agent-coordination-blackboard.md` to `docs/adr/ADR-003-agent-coordination-blackboard.md`, and the `related` list and the links to other records took the new file names. Wording: in item 4 under Primary Decision Drivers, the adjective before "context transfer" is on the banned-word list of the organization's style guide and became "smooth". | `docs/adr/ADR-003-agent-coordination-blackboard.md` | - | name, folder, links and one word |
 
-**Summary:** The decision is unchanged. Only the record's name, folder and links changed, to follow the organization's style guide. The status is carried over from the entry of 2026-01-24; the implementation was not audited again.
+**Summary:** The decision is unchanged. The record's name, folder and links changed, and one adjective in item 4 of the Primary Decision Drivers was replaced, to follow the organization's style guide. The status is carried over from the entry of 2026-01-24; the implementation was not audited again.
 
 **Action Required:** None.

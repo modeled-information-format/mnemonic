@@ -12,8 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **[Documentation site]**: A Starlight site under `site/`, built from `docs/`
   and deployed to <https://modeled-information-format.github.io/mnemonic/> by
   `.github/workflows/deploy.yml`
-- **[Style checks]**: The organization's `style-gate` workflow and a
-  Structured MADR check of the decision records run on every pull request
+- **[Style checks]**: The organization's `style-gate` workflow runs on every
+  pull request. `decisions.yml` checks the decision records against Structured
+  MADR on pull requests to `main` and on pushes to `main`
 
 ### Changed
 

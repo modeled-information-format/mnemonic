@@ -107,7 +107,7 @@ None recorded.
 - Testing remains problematic
 - Inconsistencies will grow
 
-**Disqualifying Factor**: Unsustainable long-term
+**Disqualifying Factor**: Rejected. Unsustainable long-term
 
 **Risk Assessment**: Not assessed.
 
@@ -132,7 +132,7 @@ export MNEMONIC_PROJECT_DIR="$MNEMONIC_ROOT"
 - Doesn't support multiple schemes
 - Environment pollution
 
-**Disqualifying Factor**: Too simplistic, doesn't solve core problems
+**Disqualifying Factor**: Rejected. Too simplistic, doesn't solve core problems
 
 **Risk Assessment**: Not assessed.
 
@@ -159,7 +159,7 @@ paths:
 - Doesn't support scheme migration
 - Adds YAML dependency for basic operations
 
-**Disqualifying Factor**: Over-engineered for problem scope
+**Disqualifying Factor**: Rejected. Over-engineered for problem scope
 
 **Risk Assessment**: Not assessed.
 
@@ -506,7 +506,7 @@ This ADR represents the architectural direction for path resolution in mnemonic.
 - [tests/unit/test_paths.py](../../tests/unit/test_paths.py) - Tests
 - [Martin Fowler - Dependency Injection](https://martinfowler.com/articles/injection.html)
 - [Python pathlib documentation](https://docs.python.org/3/library/pathlib.html)
-- [Test Double - Growing Object-Oriented Software](https://www.growing-object-oriented-software.com/)
+- [Test Double - Growing Object-Oriented Software](https://growing-object-oriented-software.com/)
 
 ## More Information
 
@@ -526,7 +526,7 @@ This ADR represents the architectural direction for path resolution in mnemonic.
 
 | Finding | Files | Lines | Assessment |
 |---------|-------|-------|------------|
-| The record was put into Structured MADR form on 2026-12-24: front matter was written from the record's own header lines, the format's required headings were added, and a section the original did not have says "None recorded" or "Not assessed". Under Considered Options, "Alternative N" became "Option N", "Pros" became "Advantages", "Cons" became "Disadvantages" and "Rejected" became "Disqualifying Factor"; Option 5 was added to name the chosen option and points to the Decision section. "Related Documents" and "References" became "Related Decisions" and "Links". The file moved from `docs/adrs/adr-009-unified-path-resolution.md` to `docs/adr/ADR-009-unified-path-resolution.md`. Paths and names inside the record are as written on 2026-01-26 | `docs/adr/ADR-009-unified-path-resolution.md` | - | form only |
+| The record was put into Structured MADR form on 2026-12-24: front matter was written from the record's own header lines, the format's required headings were added, and a section the original did not have says "None recorded" or "Not assessed". Under Considered Options, "Alternative N" became "Option N", "Pros" became "Advantages", "Cons" became "Disadvantages" and each "Rejected" line now sits under the label "Disqualifying Factor", with the word kept; Option 5 was added to name the chosen option and points to the Decision section. "Related Documents" and "References" became "Related Decisions" and "Links"; one link there lost its `www.` prefix: that address fails its certificate check and the bare address loads. The file moved from `docs/adrs/adr-009-unified-path-resolution.md` to `docs/adr/ADR-009-unified-path-resolution.md`. Paths and names inside the record are as written on 2026-01-26 | `docs/adr/ADR-009-unified-path-resolution.md` | - | form only |
 
 **Summary:** The decision is unchanged. Only the record's form, name and folder changed, to follow the organization's style guide. The implementation has not been audited against this record.
 

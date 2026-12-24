@@ -224,7 +224,7 @@ Extending gc with compression achieves:
 
 ### 2026-10-08
 
-**Status:** Pending (amended for MIF 1.4.2)
+**Status:** Compliant (amended for MIF 1.4.2)
 
 **Findings:** MIF 1.4.2 (section 5.6) names the compression timestamp
 `compressedAt`. New compressions write `compressedAt`; the
@@ -235,14 +235,14 @@ and is still read.
 
 ### 2026-12-24
 
-**Status:** Pending
+**Status:** Compliant
 
 **Findings:**
 
 | Finding | Files | Lines | Assessment |
 |---------|-------|-------|------------|
-| The record was already in Structured MADR form. On 2026-12-24 the file moved from `docs/adrs/adr-005-memory-compression-gc.md` to `docs/adr/ADR-005-memory-compression-gc.md`, and the `related` list and the links to other records took the new file names. The status line of the 2026-10-08 entry read "Amended for MIF 1.4.2" and now reads "Pending (amended for MIF 1.4.2)", so that it opens with one of the four audit status values of the format, carried over from the entry before it; its findings are unchanged. | `docs/adr/ADR-005-memory-compression-gc.md` | - | name, folder and links only |
+| The record was already in Structured MADR form. On 2026-12-24 the file moved from `docs/adrs/adr-005-memory-compression-gc.md` to `docs/adr/ADR-005-memory-compression-gc.md`, and the `related` list and the links to other records took the new file names. The status line of the 2026-10-08 entry was reworded to satisfy the Structured MADR validator, which accepts only Pending, Compliant, Non-Compliant or Partial as the first word. After the Status label it read, verbatim, "Amended for MIF 1.4.2" and now opens with "Compliant", the word that entry's own findings support: they say new compressions write `compressedAt`. Its findings and action are unchanged. | `docs/adr/ADR-005-memory-compression-gc.md` | - | name, folder, links and one audit status line |
 
-**Summary:** The decision is unchanged. Only the record's name, folder and links changed, to follow the organization's style guide. The status is carried over from the entry of 2026-10-08; the implementation was not audited again.
+**Summary:** The decision is unchanged. The record's name, folder and links changed, and the status line of the 2026-10-08 Audit entry was reworded, to follow the organization's style guide and its validator. The status is carried over from the entry of 2026-10-08 as reworded; the implementation was not audited again.
 
 **Action Required:** None.

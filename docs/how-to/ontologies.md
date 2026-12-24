@@ -409,7 +409,7 @@ Status: VALID
 
 ### Software Engineering Ontology
 
-See `skills/ontology/ontologies/examples/software-engineering.ontology.yaml` for a complete
+See `skills/ontology/fallback/ontologies/examples/software-engineering.ontology.yaml` for a complete
 example with:
 
 - 5 namespaces (architecture, components, incidents, migrations, dependencies)
