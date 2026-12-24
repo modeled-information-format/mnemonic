@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- **CI**: the `claude-code-review.yml` workflow. Automatic review of pull
+  requests is not configured for this repository; the job failed on every
+  pull request.
+
 ### Added
 
 - **[Documentation site]**: A Starlight site under `site/`, built from `docs/`
