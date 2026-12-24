@@ -1,11 +1,11 @@
 ---
 adr_paths:
-  - docs/adrs
+  - docs/adr
 
 default_format: structured-madr
 
 numbering:
-  pattern: "adr-{NNN}-{slug}.md"
+  pattern: "ADR-{NNN}-{slug}.md"
   digits: 3
   start_from: 1
 

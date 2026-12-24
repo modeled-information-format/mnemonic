@@ -34,17 +34,16 @@ make test
 
 ## Project Structure
 
-```
+```text
 mnemonic/
 ├── .claude-plugin/      # Plugin manifest
 ├── agents/              # Agent definitions
 ├── commands/            # Slash commands
-├── docs/                # Documentation
-│   ├── adrs/            # Architecture Decision Records
-│   └── integrations/    # Multi-tool integration guides
+├── docs/                # Documentation: tutorials/, how-to/, reference/, explanation/
+│   └── adr/             # Architecture Decision Records
 ├── hooks/               # Python hook implementations
 ├── skills/              # Self-contained skills
-├── templates/           # Integration templates
+├── site/                # Documentation site, built from docs/
 ├── tools/               # Utility scripts (validation, etc.)
 └── tests/               # Tests and fixtures
 ```
@@ -107,7 +106,13 @@ if __name__ == "__main__":
 - Use ATX-style headers (`#`)
 - Code blocks must have language tags
 - Tables should be properly aligned
-- Maximum line length: 120 characters
+- The repository's `.markdownlint.json` is the organization's markdownlint configuration; it does not limit line length. No workflow runs markdownlint, and `make lint` runs it only when it is installed
+
+### Style
+
+This repository follows the organization's
+[style guide](https://github.com/modeled-information-format/.github/blob/main/STYLE-GUIDE.md).
+The `style-gate` check runs on every pull request.
 
 ## Testing
 
@@ -138,15 +143,19 @@ make validate-memories-ci
 
 1. **Fork** the repository
 2. **Create** a feature branch from `main`
+
    ```bash
    git checkout -b feature/my-feature
    ```
+
 3. **Make** your changes with tests
 4. **Format** and lint
+
    ```bash
    make format
    make lint
    ```
+
 5. **Commit** with conventional commit messages
 6. **Push** to your fork
 7. **Open** a Pull Request
@@ -165,7 +174,7 @@ make validate-memories-ci
 
 Follow [Conventional Commits](https://www.conventionalcommits.org/):
 
-```
+```text
 feat: add memory export command
 fix: correct namespace path in recall
 docs: update architecture diagram
@@ -177,8 +186,8 @@ chore: update dependencies
 ## Documentation
 
 - Update README.md for user-facing changes
-- Update docs/architecture.md for structural changes
-- Add ADRs for significant architectural decisions
+- Update docs/explanation/architecture.md for structural changes
+- Add ADRs for significant architectural decisions, as `docs/adr/ADR-NNN-kebab-title.md` (see [docs/adr/README.md](docs/adr/README.md))
 - Include examples in command/skill definitions
 
 ## Memory Format

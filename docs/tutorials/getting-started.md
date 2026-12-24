@@ -1,3 +1,9 @@
+---
+diataxis_type: tutorial
+title: "Tutorial: First Project Setup"
+description: "Set up mnemonic in a first project, check the installation and capture and recall a first memory."
+---
+
 # Tutorial: First Project Setup
 
 Learn how to set up Mnemonic for your first project.
@@ -37,7 +43,8 @@ git remote get-url origin
 ````
 
 **Expected output:**
-````
+
+````text
 https://github.com/your-org/your-project.git
 ````
 
@@ -52,7 +59,8 @@ claude settings plugins list
 ````
 
 **Expected output:**
-````
+
+````text
 Plugins:
   - /path/to/mnemonic
 ````
@@ -74,6 +82,7 @@ This command will:
 4. Initialize the default ontology and index structures in that directory
 
 **What happens:**
+
 - Creates or updates `~/.config/mnemonic/config.json` with organization, project, and memory store path
 - Creates `~/.claude/mnemonic/{org}/{project}/` if it does not already exist
 - Populates that project directory in the memory store with the default layout used by all Mnemonic commands
@@ -88,7 +97,7 @@ tree -L 3 ~/.claude/mnemonic/your-org/your-project/
 
 **Expected structure:**
 
-````
+````text
 ~/.claude/mnemonic/
 ├── .git/
 └── your-org/
@@ -106,7 +115,7 @@ tree -L 3 ~/.claude/mnemonic/your-org/your-project/
 
 **Example output (will vary by project):**
 
-````
+````text
 ✓ Memory root: ~/.claude/mnemonic/
 ✓ Organization: your-org
 ✓ Project: your-project
@@ -123,6 +132,7 @@ Capture a decision about your project:
 ````
 
 **What happens:**
+
 1. Generates UUID for memory
 2. Creates `.memory.md` file with frontmatter
 3. Opens editor for content
@@ -205,20 +215,21 @@ git log --oneline
 ### "Permission denied"
 
 **Solution:** Check directory permissions:
+
 ````bash
 ls -la ~/.claude/
 chmod 755 ~/.claude/mnemonic
 ````
 
-See [Troubleshooting Guide](../troubleshooting.md) for more issues.
+See [Troubleshooting Guide](../how-to/troubleshooting.md) for more issues.
 
 ## Next Steps
 
 Now that you have Mnemonic set up, continue learning:
 
-1. **[CLI Usage](../cli-usage.md)** - Learn all Mnemonic commands
-2. **[Ontologies Guide](../ontologies.md)** - Explore memory types and namespaces
-3. **[Architecture](../architecture.md)** - Create a comprehensive project knowledge base
+1. **[CLI Usage](../how-to/cli-usage.md)** - Learn all Mnemonic commands
+2. **[Ontologies Guide](../how-to/ontologies.md)** - Explore memory types and namespaces
+3. **[Architecture](../explanation/architecture.md)** - Create a comprehensive project knowledge base
 
 ## What You Learned
 
@@ -229,6 +240,6 @@ Now that you have Mnemonic set up, continue learning:
 
 ## Further Reading
 
-- [Architecture](../architecture.md) - How Mnemonic works
-- [CLI Usage](../cli-usage.md) - Command-line operations
+- [Architecture](../explanation/architecture.md) - How Mnemonic works
+- [CLI Usage](../how-to/cli-usage.md) - Command-line operations
 - [MIF Specification](https://mif-spec.dev) - Modeled Information Format standard

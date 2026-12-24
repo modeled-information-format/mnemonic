@@ -1,0 +1,100 @@
+/* MIF brand: maps the MIF brand tokens onto Starlight theme variables.
+   machine-cyan is the primary interactive accent; human-amber is emphasis.
+   Dark is the default; the brand lives there.
+
+   This is the canonical file. Every site holds a byte-identical copy and
+   records the commit it came from. Do not edit a copy: change this file, and
+   the sync workflow opens a pull request in each site repository.
+   Values come from brand/skill/references/tokens.json. */
+:root {
+  --mif-machine: #34d3e8;
+  --mif-machine-strong: #1bb6cc;
+  --mif-human: #f5b642;
+  --mif-human-strong: #e09e2b;
+  --mif-text: #e8eef6;
+  --mif-valid: #34c77b;
+  --mif-invalid: #ff5c6c;
+  --sl-font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --sl-font-mono: ui-monospace, "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+}
+
+/* Dark theme (default) */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --sl-color-accent-low: #0a2630;
+  --sl-color-accent: var(--mif-machine);
+  --sl-color-accent-high: #afedf6;
+  --sl-color-white: var(--mif-text);
+  --sl-color-gray-1: var(--mif-text);
+  --sl-color-gray-2: #aebccf;
+  --sl-color-gray-3: #7c8aa0;
+  --sl-color-gray-4: #3c4b63;
+  --sl-color-gray-5: #2e3a4d;
+  --sl-color-gray-6: #222c3c;
+  --sl-color-gray-7: #151b27;
+  --sl-color-black: #0a0d13;
+  --sl-color-bg: #0e121b;
+  --sl-color-bg-nav: #0a0d13;
+  --sl-color-bg-sidebar: #0a0d13;
+  --sl-color-bg-inline-code: #1c2433;
+  --sl-color-hairline: #222c3c;
+  --sl-color-text-accent: var(--mif-machine);
+}
+
+/* Light theme: the two accents and the state colors darkened for AA on white,
+   as the brand's light tokens give them. Inline marks and diagrams read the
+   --mif-* variables, so they follow the theme. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --mif-machine: #0b7488;
+  --mif-machine-strong: #085c6c;
+  --mif-human: #8a5e00;
+  --mif-human-strong: #6e4b00;
+  --mif-text: #0e121b;
+  --mif-valid: #0f8a5c;
+  --mif-invalid: #c6303f;
+  --sl-color-accent-low: #e1f5f9;
+  --sl-color-accent: var(--mif-machine);
+  --sl-color-accent-high: #06343d;
+  --sl-color-white: #0a0d13;
+  --sl-color-gray-1: var(--mif-text);
+  --sl-color-gray-2: #3a465b;
+  --sl-color-gray-3: #5a6678;
+  --sl-color-gray-4: #a9b6cb;
+  --sl-color-gray-5: #cfd8e5;
+  --sl-color-gray-6: #e2e8f1;
+  --sl-color-gray-7: #edf1f7;
+  --sl-color-black: #f8fafd;
+  --sl-color-bg: #f8fafd;
+  --sl-color-bg-nav: #eef2f8;
+  --sl-color-bg-sidebar: #eef2f8;
+  --sl-color-bg-inline-code: #edf1f7;
+  --sl-color-hairline: #e2e8f1;
+  --sl-color-text-accent: var(--mif-machine);
+}
+
+/* Human-amber as the emphasis accent: the quote and promise marker. */
+.sl-markdown-content blockquote {
+  border-inline-start: 3px solid var(--mif-human);
+}
+
+/* A visible focus ring in machine-cyan, in both themes. */
+:focus-visible {
+  outline: 2px solid var(--mif-machine);
+  outline-offset: 2px;
+}
+
+/* A home page's hero mark, drawn inline so it follows the theme. */
+.mif-hero .field { fill: var(--sl-color-black); }
+.mif-hero .frame { fill: none; stroke: var(--sl-color-hairline); }
+.mif-hero .machine { stroke: var(--mif-machine); }
+.mif-hero .human { stroke: var(--mif-human); }
+.mif-hero .node { fill: var(--mif-text); }
+.mif-hero text { font-family: var(--sl-font-mono); }
+.mif-hero .promise { font-family: var(--sl-font); }
+.mif-hero .primary { fill: var(--mif-text); }
+.mif-hero .secondary { fill: var(--sl-color-gray-2); }
+.mif-hero .muted { fill: var(--sl-color-gray-3); }
+.mif-hero .machine-text { fill: var(--mif-machine); }
+.mif-hero .human-text { fill: var(--mif-human); }

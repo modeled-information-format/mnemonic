@@ -1,0 +1,49 @@
+---
+name: Decision records
+
+# Validates every decision record under docs/adr/ with the organization's
+# Structured MADR action, in both of its modes: the record's own format
+# (strict, so a warning fails) and MIF conformance at level 3. A record that
+# does not pass is found before the merge. The pattern matters: the action's
+# default also reads the folder's README.md and fails it as a record.
+
+"on":
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  smadr:
+    name: Structured MADR
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate decision records (Structured MADR, strict)
+        uses: modeled-information-format/structured-madr@19fdad8f7ac6a489be6110dd9792be4a383eb3c8 # v2.0.0
+        with:
+          mode: smadr
+          path: docs/adr
+          pattern: "ADR-*.md"
+          strict: "true"
+          fail-on-error: "true"
+
+      - name: Validate decision records (MIF conformance, level 3)
+        uses: modeled-information-format/structured-madr@19fdad8f7ac6a489be6110dd9792be4a383eb3c8 # v2.0.0
+        with:
+          mode: mif
+          mif-level: "3"
+          path: docs/adr
+          pattern: "ADR-*.md"

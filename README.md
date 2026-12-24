@@ -1,5 +1,12 @@
+<p align="center">
+  <img src=".github/social-preview.png" width="860"
+       alt="mnemonic, a cognitive memory system for Claude Code. Three panels name the memory types: semantic (facts and knowledge), episodic (events and experiences) and procedural (workflows and steps), each with its namespaces. Below them: extensible ontologies, the mnemonic wordmark, and four labels: MIF Level 3, Git Versioned, Filesystem, No Dependencies.">
+</p>
+
 # Mnemonic
 
+[![CI](https://github.com/modeled-information-format/mnemonic/actions/workflows/ci.yml/badge.svg)](https://github.com/modeled-information-format/mnemonic/actions/workflows/ci.yml)
+[![Docs](https://img.shields.io/badge/docs-site-blue.svg)](https://modeled-information-format.github.io/mnemonic/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![Claude Code Plugin](https://img.shields.io/badge/Claude%20Code-Plugin-blueviolet)](https://docs.anthropic.com/en/docs/claude-code)
 [![MIF Level 3](https://img.shields.io/badge/MIF-Level%203-green)](https://mif-spec.dev)
@@ -32,6 +39,7 @@ Research validates the filesystem approach for AI memory. In [Letta's LoCoMo ben
 This approach is grounded in Unix philosophy, as articulated in ["From Everything is a File to Files Are All You Need"](https://arxiv.org/abs/2601.11672). Just as Unix collapsed diverse device interfaces into uniform file operations, AI agents benefit from the same abstraction—complexity is encapsulated, not eliminated.
 
 **Key advantages of the filesystem approach:**
+
 - LLMs already understand `grep`, `find`, and file operations from training data
 - Human-readable format enables direct inspection and editing
 - Git integration provides full version history with meaningful diffs
@@ -71,7 +79,7 @@ claude settings plugins add /path/to/mnemonic
 
 All memories are stored under `${MNEMONIC_ROOT}/` with a unified path structure:
 
-```
+```text
 ${MNEMONIC_ROOT}/
 ├── default/                           # Fallback when org detection fails
 │   └── {namespace}/                   # Cognitive triad namespaces
@@ -106,6 +114,7 @@ ${MNEMONIC_ROOT}/
 ```
 
 **Memory scope hierarchy:**
+
 - `{org}/{project}/` - Project-specific memories (default)
 - `{org}/` - Organization-wide memories (shared across projects)
 - `default/` - Fallback when org cannot be detected
@@ -230,12 +239,13 @@ cp skills/ontology/fallback/ontologies/examples/software-engineering.ontology.ya
 `.claude/mnemonic/ontology.yaml` location is still read as a fallback.)
 
 This adds:
+
 - Custom sub-namespaces (architecture, components, deployments)
 - Typed entities (technology, component, design-pattern, incident-report, runbook)
 - Entity relationships (depends_on, implements, caused_by, resolves)
 - Discovery patterns for auto-suggesting entity captures
 
-See [docs/ontologies.md](docs/ontologies.md) for the full guide.
+See [docs/how-to/ontologies.md](docs/how-to/ontologies.md) for the full guide.
 
 ## Commands
 
@@ -279,17 +289,20 @@ Autonomous agents for specialized tasks:
 
 ## Documentation
 
+The documentation is published at <https://modeled-information-format.github.io/mnemonic/>.
+The same pages are in [`docs/`](docs/), in four folders: tutorials, how-to guides, reference and explanation.
+
 | Guide | Focus |
 |-------|-------|
 | [Getting Started](docs/tutorials/getting-started.md) | First project setup tutorial |
-| [CLI Usage](docs/cli-usage.md) | Command-line operations |
-| [Troubleshooting](docs/troubleshooting.md) | Common issues and solutions |
-| [Architecture](docs/architecture.md) | System architecture |
-| [Semantic Search](docs/semantic-search.md) | QMD vector search setup |
-| [Library Reference](docs/library-reference.md) | Python library API reference |
-| [Ontologies](docs/ontologies.md) | Custom ontology guide |
-| [Validation](docs/validation.md) | Memory validation guide |
-| [ADRs](docs/adrs/) | Architecture decision records |
+| [CLI Usage](docs/how-to/cli-usage.md) | Command-line operations |
+| [Troubleshooting](docs/how-to/troubleshooting.md) | Common issues and solutions |
+| [Architecture](docs/explanation/architecture.md) | System architecture |
+| [Semantic Search](docs/how-to/semantic-search.md) | QMD vector search setup |
+| [Library Reference](docs/reference/library-reference.md) | Python library API reference |
+| [Ontologies](docs/how-to/ontologies.md) | Custom ontology guide |
+| [Validation](docs/reference/validation.md) | Memory validation guide |
+| [ADRs](docs/adr/) | Architecture decision records |
 | [Org governance & release runbooks](docs/reference/org-governance.md) | Org-wide release, branch-protection, Dependabot, and labels runbooks |
 
 ## Proactive Behavior
@@ -349,6 +362,7 @@ qmd search "auth" -c mnemonic-project    # this repo only
 ```
 
 **Requirements:**
+
 - Node.js >= 22
 - `npm i -g @tobilu/qmd`
 
@@ -405,14 +419,12 @@ mnemonic/
 ├── commands/
 │   └── *.md                # Slash commands
 ├── docs/
-│   ├── architecture.md     # System architecture
-│   ├── semantic-search.md  # QMD semantic search guide
-│   ├── validation.md       # Memory validation guide
-│   ├── ontologies.md       # Custom ontology guide
-│   ├── cli-usage.md        # Command-line operations
-│   ├── library-reference.md # Python library API
-│   ├── troubleshooting.md  # Common issues and solutions
-│   └── adrs/               # Architecture decision records
+│   ├── tutorials/          # Getting started
+│   ├── how-to/             # CLI usage, ontologies, semantic search, troubleshooting
+│   ├── reference/          # Python library API, memory validation, org governance
+│   ├── explanation/        # System architecture
+│   └── adr/                # Architecture decision records
+├── site/                   # Documentation site (Astro + Starlight), built from docs/
 ├── hooks/
 │   ├── hooks.json          # Hook configuration
 │   └── *.py                # Hook implementations
@@ -475,7 +487,7 @@ make check-deps
 
 ## Related Projects
 
-- **[MIF (Modeled Information Format)](https://mif-spec.dev)** - The specification this plugin implements (1.4.2). An open, OKF-compatible standard for portable knowledge; mnemonic uses its AI Memory profile. Schemas: https://mif-spec.dev/schema/
+- **[MIF (Modeled Information Format)](https://mif-spec.dev)** - The specification this plugin implements (1.4.2). An open, OKF-compatible standard for portable knowledge; mnemonic uses its AI Memory profile. Schemas: <https://mif-spec.dev/schema/>
 
 ## License
 
