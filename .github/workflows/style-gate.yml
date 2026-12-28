@@ -17,4 +17,4 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: modeled-information-format/.github/.github/workflows/reusable-style-gate.yml@52452d3710b417bb91ca963e2d193d1da136ade8
+    uses: modeled-information-format/.github/.github/workflows/reusable-style-gate.yml@4541f4e633aefa059d32972929176d47585636b5
