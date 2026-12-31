@@ -48,11 +48,11 @@ UUID=$(uuidgen 2>/dev/null | tr '[:upper:]' '[:lower:]')
 
 | Type | When to Use | Indicators | Required Namespace Prefix |
 |------|-------------|------------|--------------------------|
-| `semantic` | Facts, concepts, specifications | "X is Y", definitions, docs | `_semantic/*` |
-| `episodic` | Events, experiences, incidents | "When we...", timestamps | `_episodic/*` |
-| `procedural` | Processes, workflows, how-tos | "To do X, first...", steps | `_procedural/*` |
+| `semantic` | Facts, concepts, specifications | "X is Y", definitions, docs | `semantic/*` |
+| `episodic` | Events, experiences, incidents | "When we...", timestamps | `episodic/*` |
+| `procedural` | Processes, workflows, how-tos | "To do X, first...", steps | `procedural/*` |
 
-**Type MUST match the namespace path.** A memory in `_procedural/patterns/` must have `type: procedural`.
+**Type MUST match the namespace path.** A memory in `procedural/patterns/` must have `type: procedural`.
 
 ## Step 3.5: Discover Related Memories
 
@@ -98,7 +98,7 @@ If you find related memories, add them to the `relationships:` field in Step 4.
 
 **Optional fields:**
 - `tags: [tag1, tag2]` - categorization tags
-- `namespace: _semantic/decisions` - explicit namespace path
+- `namespace: semantic/decisions` - explicit namespace path
 - `relationships:` - links to other memories (see Step 3.5)
   ```yaml
   relationships:
@@ -190,7 +190,7 @@ MEMORY_EOF
 After writing the file, read the first 10 lines and verify:
 1. `id:` contains a real UUID (`[0-9a-f]{8}-...-[0-9a-f]{12}`) — not a placeholder or template variable
 2. `created:` contains a real ISO 8601 timestamp — not a placeholder
-3. `type:` matches the namespace path (`_semantic/` → semantic, `_procedural/` → procedural, `_episodic/` → episodic)
+3. `type:` matches the namespace path (`semantic/` → semantic, `procedural/` → procedural, `episodic/` → episodic)
 
 If ANY check fails, delete the file and re-run from Step 1.
 

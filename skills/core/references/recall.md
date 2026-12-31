@@ -5,11 +5,11 @@ Complete workflow for searching and retrieving memories.
 ## Quick Recall (Frontmatter Only)
 
 ```bash
-# List memories in a namespace
-ls -la ${MNEMONIC_ROOT}/*/_semantic/decisions/*.memory.md 2>/dev/null
+# List memories in a namespace ("*semantic" also takes the older folder "_semantic")
+ls -la ${MNEMONIC_ROOT}/*/*semantic/decisions/*.memory.md 2>/dev/null
 
 # Get titles from frontmatter
-for f in ${MNEMONIC_ROOT}/*/_semantic/decisions/**/*.memory.md; do
+for f in ${MNEMONIC_ROOT}/*/*semantic/decisions/**/*.memory.md; do
     grep "^title:" "$f" 2>/dev/null | head -1
 done
 ```

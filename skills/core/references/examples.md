@@ -15,7 +15,7 @@ fi
 UUID=$(uuidgen | tr '[:upper:]' '[:lower:]')
 DATE=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 
-cat > "${MNEMONIC_ROOT}/_semantic/decisions/${UUID}-use-jwt-auth.memory.md" << EOF
+cat > "${MNEMONIC_ROOT}/semantic/decisions/${UUID}-use-jwt-auth.memory.md" << EOF
 ---
 id: ${UUID}
 title: "Use JWT for API authentication"
@@ -52,7 +52,7 @@ EOF
 UUID=$(uuidgen | tr '[:upper:]' '[:lower:]')
 DATE=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 
-cat > "$MNEMONIC_ROOT/default/_semantic/knowledge/${UUID}-async-wiring-fix.memory.md" << EOF
+cat > "$MNEMONIC_ROOT/default/semantic/knowledge/${UUID}-async-wiring-fix.memory.md" << EOF
 ---
 id: ${UUID}
 title: "Async actor wiring must happen after config load"
@@ -117,9 +117,9 @@ cd ${MNEMONIC_ROOT} && git add -A && git commit -m "Update: JWT auth decision" &
 echo "=== Mnemonic Status ==="
 
 # Count by namespace
-for ns in _semantic/decisions _semantic/knowledge _semantic/entities \
-          _episodic/incidents _episodic/sessions _episodic/blockers \
-          _procedural/runbooks _procedural/patterns _procedural/migrations; do
+for ns in semantic/decisions semantic/knowledge semantic/entities \
+          episodic/incidents episodic/sessions episodic/blockers \
+          procedural/runbooks procedural/patterns procedural/migrations; do
     count=$(find ${MNEMONIC_ROOT} -path "*/$ns/*" -name "*.memory.md" 2>/dev/null | wc -l)
     echo "$ns: $count memories"
 done

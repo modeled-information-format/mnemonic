@@ -22,7 +22,7 @@ created: 2026-01-23T10:30:00Z
 ---
 id: 550e8400-e29b-41d4-a716-446655440000
 type: semantic|episodic|procedural
-namespace: _semantic/decisions/project
+namespace: semantic/decisions/project
 created: 2026-01-23T10:30:00Z
 modified: 2026-01-23T14:22:00Z
 title: "Human-readable title"
@@ -108,34 +108,36 @@ type and target as the frontmatter entry.
 ```
 ${MNEMONIC_ROOT}/
 ├── {org}/                     # Organization-level
-│   ├── _semantic/             # Org-wide facts/knowledge
+│   ├── semantic/             # Org-wide facts/knowledge
 │   │   ├── decisions/
 │   │   ├── knowledge/
 │   │   └── entities/
-│   ├── _episodic/             # Org-wide events
+│   ├── episodic/             # Org-wide events
 │   │   ├── incidents/
 │   │   ├── sessions/
 │   │   └── blockers/
-│   ├── _procedural/           # Org-wide procedures
+│   ├── procedural/           # Org-wide procedures
 │   │   ├── runbooks/
 │   │   ├── patterns/
 │   │   └── migrations/
 │   └── {project}/             # Project-specific memories
-│       ├── _semantic/
+│       ├── semantic/
 │       │   ├── decisions/
 │       │   ├── knowledge/
 │       │   └── entities/
-│       ├── _episodic/
+│       ├── episodic/
 │       │   ├── incidents/
 │       │   ├── sessions/
 │       │   └── blockers/
-│       ├── _procedural/
+│       ├── procedural/
 │       │   ├── runbooks/
 │       │   ├── patterns/
 │       │   └── migrations/
 │       └── .blackboard/
-├── _semantic/knowledge/
-├── _procedural/patterns/
-├── _episodic/sessions/
+├── semantic/knowledge/
+├── procedural/patterns/
+├── episodic/sessions/
 └── .blackboard/
 ```
+
+A store that was used before may also have `_semantic/`, `_episodic/` and `_procedural/` folders, from the time when a namespace was written with an underscore before its base type. They hold the same namespaces. Mnemonic reads both and saves new memories in the folders without the underscore. It does not move the older files.

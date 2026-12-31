@@ -89,8 +89,8 @@ rg -C3 "api endpoint" $MNEMONIC_ROOT --glob "*.memory.md"
 # List files only (no content)
 rg -l "database" $MNEMONIC_ROOT --glob "*.memory.md"
 
-# Search in specific namespace
-rg "pattern" $MNEMONIC_ROOT/*/_semantic/decisions --glob "*.memory.md"
+# Search in specific namespace ("*semantic" also takes the older folder "_semantic")
+rg "pattern" $MNEMONIC_ROOT/*/*semantic/decisions --glob "*.memory.md"
 
 # Search project-level only
 rg "bug fix" $MNEMONIC_ROOT --glob "*.memory.md"
@@ -168,11 +168,11 @@ find ${MNEMONIC_ROOT} -name "*.memory.md" | grep -o '/[^/]*/project\|/[^/]*/user
 ### View a Memory
 
 ```bash
-# Read full memory
-cat ${MNEMONIC_ROOT}/zircote/_semantic/decisions/550e8400-*.memory.md
+# Read full memory ("*semantic" also takes the older folder "_semantic")
+cat ${MNEMONIC_ROOT}/zircote/*semantic/decisions/550e8400-*.memory.md
 
 # View just the title
-grep "^title:" ${MNEMONIC_ROOT}/zircote/_semantic/decisions/*.memory.md
+grep "^title:" ${MNEMONIC_ROOT}/zircote/*semantic/decisions/*.memory.md
 
 # View frontmatter only (between --- markers)
 sed -n '/^---$/,/^---$/p' path/to/memory.memory.md
@@ -206,7 +206,7 @@ UUID=$(uuidgen | tr '[:upper:]' '[:lower:]')
 DATE=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 
 # Create memory file
-cat > ${MNEMONIC_ROOT}/myorg/_semantic/decisions/${UUID}-my-decision.memory.md << EOF
+cat > ${MNEMONIC_ROOT}/myorg/semantic/decisions/${UUID}-my-decision.memory.md << EOF
 ---
 id: ${UUID}
 type: semantic

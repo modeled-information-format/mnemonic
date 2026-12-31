@@ -134,7 +134,7 @@ def main():
                 # Get namespace suggestion from ontology
                 ns_hint = detect_namespace_for_file(file_path, file_patterns)
                 if not ns_hint:
-                    ns_hint = "_semantic/decisions or _procedural/patterns"
+                    ns_hint = "semantic/decisions or procedural/patterns"
 
                 # Get relationship suggestions using file path and namespace
                 rel_suggestion = get_relationship_suggestions(ontology_data, file_path, ns_hint)
@@ -148,19 +148,19 @@ def main():
         command = tool_input.get("command", "")
 
         if "git commit" in command:
-            context_message = "[POST-COMMIT] Consider: /mnemonic:capture _semantic/decisions"
+            context_message = "[POST-COMMIT] Consider: /mnemonic:capture semantic/decisions"
         elif "error" in tool_output.lower() or "failed" in tool_output.lower():
             context_message = (
-                "[POST-ERROR] Resolved → /mnemonic:capture _semantic/knowledge | Blocking → _episodic/blockers"
+                "[POST-ERROR] Resolved → /mnemonic:capture semantic/knowledge | Blocking → episodic/blockers"
             )
         elif any(x in command for x in ["install", "build", "deploy", "migrate"]):
             if "error" not in tool_output.lower():
                 if "deploy" in command:
-                    ns_hint = "_procedural/runbooks"
+                    ns_hint = "procedural/runbooks"
                 elif "migrate" in command:
-                    ns_hint = "_procedural/migrations"
+                    ns_hint = "procedural/migrations"
                 else:
-                    ns_hint = "_procedural/patterns"
+                    ns_hint = "procedural/patterns"
                 context_message = f"[POST-OP] {command[:60]} | Namespace: {ns_hint}"
 
     if context_message:

@@ -114,16 +114,16 @@ mkdir -p "$STORE_PATH_EXPANDED"/"$ORG"/"$PROJECT"
 mkdir -p "$STORE_PATH_EXPANDED"/"$ORG"  # For org-wide memories
 
 # Cognitive namespaces (project-specific)
-for ns in _semantic/decisions _semantic/knowledge _semantic/entities \
-          _episodic/incidents _episodic/sessions _episodic/blockers \
-          _procedural/runbooks _procedural/patterns _procedural/migrations; do
+for ns in semantic/decisions semantic/knowledge semantic/entities \
+          episodic/incidents episodic/sessions episodic/blockers \
+          procedural/runbooks procedural/patterns procedural/migrations; do
     mkdir -p "$STORE_PATH_EXPANDED"/"$ORG"/"$PROJECT"/"$ns"
 done
 
 # Org-wide namespaces (shared across projects)
-for ns in _semantic/decisions _semantic/knowledge _semantic/entities \
-          _episodic/incidents _episodic/sessions _episodic/blockers \
-          _procedural/runbooks _procedural/patterns _procedural/migrations; do
+for ns in semantic/decisions semantic/knowledge semantic/entities \
+          episodic/incidents episodic/sessions episodic/blockers \
+          procedural/runbooks procedural/patterns procedural/migrations; do
     mkdir -p "$STORE_PATH_EXPANDED"/"$ORG"/"$ns"
 done
 
@@ -190,11 +190,11 @@ Evaluate immediately:
 +-----------------------------------+--------------------------+
 | This occurred?                    | Namespace                |
 +-----------------------------------+--------------------------+
-| Bug fixed / root cause found      | _semantic/knowledge      |
-| Technology/approach chosen        | _semantic/decisions      |
-| Reusable pattern established      | _procedural/patterns     |
-| Blocker encountered               | _episodic/blockers       |
-| Important context discussed       | _semantic/knowledge      |
+| Bug fixed / root cause found      | semantic/knowledge      |
+| Technology/approach chosen        | semantic/decisions      |
+| Reusable pattern established      | procedural/patterns     |
+| Blocker encountered               | episodic/blockers       |
+| Important context discussed       | semantic/knowledge      |
 +-----------------------------------+--------------------------+
 </capture_eval>
 
@@ -247,7 +247,7 @@ DATE=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 SLUG="mnemonic-initialized"
 
 # Create memory file
-cat > "$STORE_PATH_EXPANDED/$ORG/$PROJECT/_semantic/knowledge/${SLUG}.memory.md" << EOF
+cat > "$STORE_PATH_EXPANDED/$ORG/$PROJECT/semantic/knowledge/${SLUG}.memory.md" << EOF
 ---
 id: ${UUID}
 title: "Mnemonic initialized for ${PROJECT}"
@@ -295,7 +295,7 @@ test -d "$STORE_PATH_EXPANDED" && echo "✓ Memory store directory exists"
 test -d "$STORE_PATH_EXPANDED"/.git && echo "✓ Git repository initialized"
 
 # 6. Check initial memory
-ls "$STORE_PATH_EXPANDED"/"$ORG"/"$PROJECT"/_semantic/knowledge/*.memory.md 2>/dev/null && echo "✓ Initial context memory created"
+ls "$STORE_PATH_EXPANDED"/"$ORG"/"$PROJECT"/semantic/knowledge/*.memory.md 2>/dev/null && echo "✓ Initial context memory created"
 ```
 
 ## Idempotency

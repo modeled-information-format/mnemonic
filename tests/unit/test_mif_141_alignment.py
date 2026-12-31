@@ -55,7 +55,7 @@ FIXTURES = project_root / "tests" / "fixtures" / "memories"
 LEGACY_MEMORY = f"""---
 id: {UUID_A}
 type: semantic
-namespace: _semantic/decisions
+namespace: semantic/decisions
 created: 2026-01-23T10:30:00Z
 title: "Use PostgreSQL"
 confidence: 0.9

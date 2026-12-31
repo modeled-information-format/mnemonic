@@ -39,7 +39,8 @@ Search and filtering for mnemonic memories.
 ### By Namespace
 
 ```bash
-rg "^namespace: _semantic/decisions" ${MNEMONIC_ROOT}/ --glob "*.memory.md" -l
+# "_?" also finds memories that hold the older spelling, "_semantic/decisions"
+rg "^namespace: _?semantic/decisions" ${MNEMONIC_ROOT}/ --glob "*.memory.md" -l
 ```
 
 ### By Tag
@@ -87,7 +88,8 @@ rg -i "search term" ${MNEMONIC_ROOT}/ --glob "*.memory.md"
 ### Combined: Namespace + Text
 
 ```bash
-rg "database" ${MNEMONIC_ROOT} --path "*/_semantic/decisions/" --glob "*.memory.md"
+# "*semantic" also takes the older folder "_semantic"
+rg "database" ${MNEMONIC_ROOT} --glob "**/*semantic/decisions/**/*.memory.md"
 ```
 
 ### Recent Files

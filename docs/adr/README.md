@@ -62,6 +62,7 @@ project: mnemonic
 | [ADR-009](ADR-009-unified-path-resolution.md) | Unified Path Resolution System | Accepted | architecture |
 | [ADR-010](ADR-010-integrate-skill-implementation.md) | Integrate Skill Python Implementation | Accepted | architecture |
 | [ADR-011](ADR-011-session-scoped-blackboard.md) | Session-Scoped Blackboard | Accepted | architecture |
+| [ADR-012](ADR-012-namespaces-without-an-underscore.md) | Namespaces Without an Underscore | Accepted | architecture |
 
 ## Status Legend
 
@@ -75,7 +76,7 @@ project: mnemonic
 Use the `/adr-new` command or:
 
 1. Copy an existing ADR as template
-2. Number sequentially, three digits (ADR-012, ADR-013, etc.)
+2. Number sequentially, three digits (ADR-013, ADR-014, etc.)
 3. Use format: `ADR-NNN-kebab-title.md`, in `docs/adr/`
 4. Fill all Structured MADR sections
 5. Include audit section for compliance

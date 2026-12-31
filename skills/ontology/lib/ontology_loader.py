@@ -19,7 +19,7 @@ try:
 except ImportError:
     yaml = None
 
-from .ontology_registry import DiscoveryPattern
+from .ontology_registry import DiscoveryPattern, canonical_namespace
 
 logger = logging.getLogger(__name__)
 
@@ -251,31 +251,42 @@ class OntologyLoader:
         return [p for p in self.get_all_discovery_patterns(org, project) if p.pattern_type == "file"]
 
     def get_all_namespaces(self) -> List[str]:
-        """Get all valid namespace paths from base ontology."""
+        """Get all valid namespace paths from base ontology.
+
+        They have no underscore before their base type, whatever the ontology writes.
+        """
         base = self.load_base_ontology()
         if not base:
             return []
 
-        namespaces = []
-        self._collect_namespace_paths(base.namespaces, "", namespaces)
+        collected: List[str] = []
+        self._collect_namespace_paths(base.namespaces, "", collected)
+        namespaces: List[str] = []
+        for path in collected:
+            path = canonical_namespace(path)
+            if path not in namespaces:
+                namespaces.append(path)
         return namespaces
 
     def get_namespace_type_hint(self, namespace_path: str) -> str:
-        """Get the type_hint for a namespace path."""
+        """Get the type_hint for a namespace path, in either spelling."""
         base = self.load_base_ontology()
         if not base:
             return "semantic"
 
-        parts = namespace_path.split("/")
+        parts = canonical_namespace(namespace_path).split("/")
         current = base.namespaces
 
-        for part in parts:
+        for index, part in enumerate(parts):
+            if index == 0 and part not in current and f"_{part}" in current:
+                # The ontology writes the older spelling of the base type
+                part = f"_{part}"
             if part in current:
                 ns_data = current[part]
                 if isinstance(ns_data, dict):
                     if "children" in ns_data:
                         current = ns_data["children"]
-                    if part == parts[-1]:
+                    if index == len(parts) - 1:
                         return ns_data.get("type_hint", "semantic")
             else:
                 break
@@ -349,7 +360,7 @@ class OntologyLoader:
                         pattern_type="content",
                         pattern=p["content_pattern"],
                         suggest_entity=p.get("suggest_entity", ""),
-                        suggest_namespace=p.get("suggest_namespace"),
+                        suggest_namespace=canonical_namespace(p.get("suggest_namespace")),
                     )
                 )
             elif "file_pattern" in p:
@@ -358,7 +369,7 @@ class OntologyLoader:
                         pattern_type="file",
                         pattern=p["file_pattern"],
                         suggest_entity=p.get("suggest_entity", ""),
-                        suggest_namespace=p.get("suggest_namespace"),
+                        suggest_namespace=canonical_namespace(p.get("suggest_namespace")),
                     )
                 )
 

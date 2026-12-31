@@ -19,7 +19,7 @@ class TestValidateMemoryAgainstOntology:
         """Create a minimal ontology data dict for testing."""
         return {
             "namespaces": {
-                "_semantic": {
+                "semantic": {
                     "description": "Facts and knowledge",
                     "children": {
                         "decisions": {"type_hint": "semantic"},
@@ -27,7 +27,7 @@ class TestValidateMemoryAgainstOntology:
                         "entities": {"type_hint": "semantic"},
                     },
                 },
-                "_episodic": {
+                "episodic": {
                     "description": "Events and experiences",
                     "children": {
                         "incidents": {"type_hint": "episodic"},
@@ -35,7 +35,7 @@ class TestValidateMemoryAgainstOntology:
                         "blockers": {"type_hint": "episodic"},
                     },
                 },
-                "_procedural": {
+                "procedural": {
                     "description": "Processes and steps",
                     "children": {
                         "runbooks": {"type_hint": "procedural"},
@@ -49,25 +49,25 @@ class TestValidateMemoryAgainstOntology:
     def test_valid_namespace_and_type(self):
         """Valid namespace + matching type produces no errors."""
         ontology = self._make_ontology()
-        errors = validate_memory_against_ontology("_semantic/decisions", "semantic", ontology)
+        errors = validate_memory_against_ontology("semantic/decisions", "semantic", ontology)
         assert errors == []
 
     def test_valid_procedural(self):
         """Procedural namespace + procedural type is valid."""
         ontology = self._make_ontology()
-        errors = validate_memory_against_ontology("_procedural/patterns", "procedural", ontology)
+        errors = validate_memory_against_ontology("procedural/patterns", "procedural", ontology)
         assert errors == []
 
     def test_valid_episodic(self):
         """Episodic namespace + episodic type is valid."""
         ontology = self._make_ontology()
-        errors = validate_memory_against_ontology("_episodic/incidents", "episodic", ontology)
+        errors = validate_memory_against_ontology("episodic/incidents", "episodic", ontology)
         assert errors == []
 
     def test_type_mismatch(self):
         """Type doesn't match namespace prefix -> error."""
         ontology = self._make_ontology()
-        errors = validate_memory_against_ontology("_semantic/decisions", "procedural", ontology)
+        errors = validate_memory_against_ontology("semantic/decisions", "procedural", ontology)
         assert len(errors) == 1
         assert "does not match namespace" in errors[0]
 
@@ -79,19 +79,19 @@ class TestValidateMemoryAgainstOntology:
         assert "Unknown namespace" in errors[0]
 
     def test_top_level_namespace_accepted(self):
-        """Top-level namespace like '_semantic' is accepted."""
+        """Top-level namespace like 'semantic' is accepted."""
         ontology = self._make_ontology()
-        errors = validate_memory_against_ontology("_semantic", "semantic", ontology)
+        errors = validate_memory_against_ontology("semantic", "semantic", ontology)
         assert errors == []
 
     def test_empty_ontology_skips_validation(self):
         """Empty ontology data skips validation (no errors)."""
-        errors = validate_memory_against_ontology("_semantic/decisions", "semantic", {})
+        errors = validate_memory_against_ontology("semantic/decisions", "semantic", {})
         assert errors == []
 
     def test_none_ontology_skips_validation(self):
         """None-ish ontology data skips validation."""
-        errors = validate_memory_against_ontology("_semantic/decisions", "semantic", {})
+        errors = validate_memory_against_ontology("semantic/decisions", "semantic", {})
         assert errors == []
 
     def test_both_errors_at_once(self):
@@ -111,6 +111,6 @@ class TestValidateMemoryAgainstOntology:
     def test_empty_type(self):
         """Empty type with valid namespace -> no type mismatch error."""
         ontology = self._make_ontology()
-        errors = validate_memory_against_ontology("_semantic/decisions", "", ontology)
+        errors = validate_memory_against_ontology("semantic/decisions", "", ontology)
         type_errors = [e for e in errors if "does not match" in e]
         assert len(type_errors) == 0

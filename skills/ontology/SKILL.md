@@ -115,9 +115,9 @@ Match text content to suggest appropriate namespaces:
 discovery:
   content_patterns:
     - pattern: "\\bdecided to\\b|\\bwe will use\\b"
-      namespace: _semantic/decisions
+      namespace: semantic/decisions
     - pattern: "\\blearned that\\b|\\bthe fix was\\b"
-      namespace: _semantic/knowledge
+      namespace: semantic/knowledge
 ```
 
 ### File Patterns
@@ -129,8 +129,8 @@ discovery:
   file_patterns:
     - pattern: "auth|login|session"
       namespaces:
-        - _semantic/knowledge
-        - _semantic/decisions
+        - semantic/knowledge
+        - semantic/decisions
       context: authentication
 ```
 

@@ -102,9 +102,9 @@ tree -L 3 ~/.claude/mnemonic/your-org/your-project/
 ├── .git/
 └── your-org/
     └── your-project/
-        ├── _semantic/
-        ├── _episodic/
-        └── _procedural/
+        ├── semantic/
+        ├── episodic/
+        └── procedural/
 ````
 
 ## Step 5: Check System Status
@@ -128,7 +128,7 @@ tree -L 3 ~/.claude/mnemonic/your-org/your-project/
 Capture a decision about your project:
 
 ````bash
-/mnemonic:capture _semantic/decisions "Use React for frontend" --tags frontend,architecture
+/mnemonic:capture semantic/decisions "Use React for frontend" --tags frontend,architecture
 ````
 
 **What happens:**
@@ -144,7 +144,7 @@ Capture a decision about your project:
 ---
 id: 550e8400-e29b-41d4-a716-446655440000
 type: semantic
-namespace: _semantic/decisions
+namespace: semantic/decisions
 created: 2026-02-16T17:00:00Z
 modified: 2026-02-16T17:00:00Z
 title: "Use React for frontend"
@@ -187,7 +187,7 @@ git log --oneline
 ## Step 8: Recall the Memory
 
 ````bash
-/mnemonic:recall --namespace _semantic/decisions
+/mnemonic:recall --namespace semantic/decisions
 ````
 
 **Expected:** Your React decision memory is displayed.

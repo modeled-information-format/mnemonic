@@ -19,11 +19,11 @@ class TestParseFrontmatter:
     """Test _parse_frontmatter() YAML parsing with fallback."""
 
     def test_basic_fields(self):
-        text = 'id: abc-12345-def-67890-ghij\ntitle: "Test Memory"\nnamespace: _semantic/decisions\ntype: semantic\n'
+        text = 'id: abc-12345-def-67890-ghij\ntitle: "Test Memory"\nnamespace: semantic/decisions\ntype: semantic\n'
         result = _parse_frontmatter(text)
         assert result["id"] == "abc-12345-def-67890-ghij"
         assert result["title"] == "Test Memory"
-        assert result["namespace"] == "_semantic/decisions"
+        assert result["namespace"] == "semantic/decisions"
         assert result["type"] == "semantic"
 
     def test_inline_tags(self):
@@ -61,11 +61,11 @@ class TestRegexFallbackParse:
     """Test _regex_fallback_parse() directly."""
 
     def test_basic_fields(self):
-        text = 'id: abc-12345-def-67890-ghij\ntitle: "Test Memory"\nnamespace: _semantic/decisions\n'
+        text = 'id: abc-12345-def-67890-ghij\ntitle: "Test Memory"\nnamespace: semantic/decisions\n'
         result = _regex_fallback_parse(text)
         assert result.get("id") == "abc-12345-def-67890-ghij"
         assert result.get("title") == "Test Memory"
-        assert result.get("namespace") == "_semantic/decisions"
+        assert result.get("namespace") == "semantic/decisions"
 
     def test_inline_tags(self):
         text = "tags: [auth, jwt]\n"
@@ -92,7 +92,7 @@ class TestGetMemoryMetadataYAML:
             "---\n"
             "id: aaa-111-bbb-222-ccc\n"
             'title: "Test Memory Title"\n'
-            "namespace: _semantic/decisions\n"
+            "namespace: semantic/decisions\n"
             "type: semantic\n"
             "tags: [auth, jwt]\n"
             "---\n"
@@ -107,7 +107,7 @@ class TestGetMemoryMetadataYAML:
         assert result is not None
         assert result["id"] == "aaa-111-bbb-222-ccc"
         assert result["title"] == "Test Memory Title"
-        assert result["namespace"] == "_semantic/decisions"
+        assert result["namespace"] == "semantic/decisions"
         assert "auth" in result["tags"]
         assert "jwt" in result["tags"]
         assert result["summary"] == "This is the summary paragraph."
@@ -173,7 +173,7 @@ class TestGetMemoryMetadataYAML:
             "---\n"
             "id: aaa-111-bbb-222-ccc\n"
             'title: "Nested Test"\n'
-            "namespace: _procedural/patterns\n"
+            "namespace: procedural/patterns\n"
             "temporal:\n"
             "  valid_from: 2026-01-01T00:00:00Z\n"
             "  decay:\n"
@@ -189,7 +189,7 @@ class TestGetMemoryMetadataYAML:
         result = get_memory_metadata(str(mem))
         assert result is not None
         assert result["id"] == "aaa-111-bbb-222-ccc"
-        assert result["namespace"] == "_procedural/patterns"
+        assert result["namespace"] == "procedural/patterns"
 
     def test_empty_relationships_list(self, tmp_path):
         """Empty relationships: [] returns empty list."""

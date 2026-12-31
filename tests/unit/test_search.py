@@ -147,10 +147,10 @@ class TestFindDuplicates:
         mock_metadata.return_value = {
             "title": "Redis caching decision",
             "id": "abc-123",
-            "namespace": "_semantic/decisions",
+            "namespace": "semantic/decisions",
             "tags": [],
         }
-        results = find_duplicates("Redis caching decision", namespace="_semantic/decisions")
+        results = find_duplicates("Redis caching decision", namespace="semantic/decisions")
         assert len(results) == 1
         assert results[0]["similarity"] == 1.0
 
@@ -164,11 +164,11 @@ class TestFindDuplicates:
         mock_metadata.return_value = {
             "title": "Redis selected for caching layer",
             "id": "def-456",
-            "namespace": "_semantic/decisions",
+            "namespace": "semantic/decisions",
             "tags": [],
         }
         # Jaccard("redis caching decision", "redis selected caching layer") = 2/5 = 0.4
-        results = find_duplicates("Redis caching decision", namespace="_semantic/decisions", threshold=0.3)
+        results = find_duplicates("Redis caching decision", namespace="semantic/decisions", threshold=0.3)
         assert len(results) == 1
         assert results[0]["similarity"] == 0.4
 
@@ -182,10 +182,10 @@ class TestFindDuplicates:
         mock_metadata.return_value = {
             "title": "PostgreSQL migration strategy",
             "id": "ghi-789",
-            "namespace": "_semantic/decisions",
+            "namespace": "semantic/decisions",
             "tags": [],
         }
-        results = find_duplicates("Redis caching decision", namespace="_semantic/decisions", threshold=0.5)
+        results = find_duplicates("Redis caching decision", namespace="semantic/decisions", threshold=0.5)
         assert len(results) == 0
 
     @patch("lib.search.get_all_memory_roots_with_legacy")
@@ -211,11 +211,11 @@ class TestFindDuplicates:
         mock_metadata.return_value = {
             "title": "Redis caching decision",
             "id": "abc-123",
-            "namespace": "_procedural/runbooks",
+            "namespace": "procedural/runbooks",
             "tags": [],
         }
-        # Search in _semantic/ should exclude _procedural/ results
-        results = find_duplicates("Redis caching decision", namespace="_semantic/decisions")
+        # Search in semantic/ should exclude procedural/ results
+        results = find_duplicates("Redis caching decision", namespace="semantic/decisions")
         assert len(results) == 0
 
     @patch("lib.search.get_all_memory_roots_with_legacy")
@@ -226,8 +226,8 @@ class TestFindDuplicates:
         mock_roots.return_value = [tmp_path]
         mock_run.return_value = MagicMock(returncode=0, stdout="file1.memory.md\nfile2.memory.md\n")
         mock_metadata.side_effect = [
-            {"title": "Redis cache setup guide", "id": "a1", "namespace": "_semantic/knowledge", "tags": []},
-            {"title": "Redis caching decision rationale", "id": "a2", "namespace": "_semantic/knowledge", "tags": []},
+            {"title": "Redis cache setup guide", "id": "a1", "namespace": "semantic/knowledge", "tags": []},
+            {"title": "Redis caching decision rationale", "id": "a2", "namespace": "semantic/knowledge", "tags": []},
         ]
         results = find_duplicates("Redis caching decision")
         assert len(results) >= 1
@@ -295,7 +295,7 @@ class TestFindMemoriesForContext:
         # First namespace returns a result, second returns nothing
         mock_result1 = MagicMock()
         mock_result1.returncode = 0
-        mock_result1.stdout = str(mnemonic_dir / "_semantic/decisions/file1.memory.md") + "\n"
+        mock_result1.stdout = str(mnemonic_dir / "semantic/decisions/file1.memory.md") + "\n"
 
         mock_result2 = MagicMock()
         mock_result2.returncode = 1
@@ -303,11 +303,11 @@ class TestFindMemoriesForContext:
 
         mock_run.side_effect = [mock_result1, mock_result2]
 
-        context = {"namespaces": ["_semantic/decisions", "_procedural/patterns"]}
+        context = {"namespaces": ["semantic/decisions", "procedural/patterns"]}
         results = find_memories_for_context(context)
 
         assert len(results) == 1
-        assert results[0] == str(mnemonic_dir / "_semantic/decisions/file1.memory.md")
+        assert results[0] == str(mnemonic_dir / "semantic/decisions/file1.memory.md")
 
         # Verify subprocess was called for both namespaces
         assert mock_run.call_count == 2
@@ -316,7 +316,7 @@ class TestFindMemoriesForContext:
     def test_find_memories_for_context_no_roots(self, mock_roots):
         """Test with no existing memory roots."""
         mock_roots.return_value = []
-        context = {"namespaces": ["_semantic/decisions"]}
+        context = {"namespaces": ["semantic/decisions"]}
         results = find_memories_for_context(context)
         assert results == []
 
@@ -336,7 +336,7 @@ class TestFindMemoriesForContext:
         mock_result2.stdout = str(mnemonic_dir / "file2.memory.md") + "\n"
         mock_run.side_effect = [mock_result1, mock_result2]
 
-        context = {"namespaces": ["_semantic/decisions", "_procedural/patterns"]}
+        context = {"namespaces": ["semantic/decisions", "procedural/patterns"]}
         results = find_memories_for_context(context)
 
         assert len(results) == 2
@@ -354,7 +354,7 @@ class TestFindMemoriesForContext:
         mock_result.stdout = "\n".join([f"file{i}.memory.md" for i in range(10)]) + "\n"
         mock_run.return_value = mock_result
 
-        context = {"namespaces": ["_semantic/decisions"]}
+        context = {"namespaces": ["semantic/decisions"]}
         results = find_memories_for_context(context)
 
         assert len(results) == 5
@@ -366,7 +366,7 @@ class TestFindMemoriesForContext:
         mock_roots.return_value = [Path("/home/user/.local/share/mnemonic")]
         mock_run.side_effect = Exception("Search failed")
 
-        context = {"namespaces": ["_semantic/decisions"]}
+        context = {"namespaces": ["semantic/decisions"]}
         results = find_memories_for_context(context)
 
         assert results == []
@@ -380,12 +380,12 @@ class TestDetectFileContext:
         file_patterns = [
             {
                 "patterns": ["auth", "login", "session"],
-                "namespaces": ["_semantic/knowledge", "_semantic/decisions"],
+                "namespaces": ["semantic/knowledge", "semantic/decisions"],
                 "context": "authentication",
             },
             {
                 "patterns": ["api", "endpoint"],
-                "namespaces": ["_semantic/knowledge"],
+                "namespaces": ["semantic/knowledge"],
                 "context": "API design",
             },
         ]
@@ -394,14 +394,14 @@ class TestDetectFileContext:
 
         assert result is not None
         assert result["context_description"] == "authentication"
-        assert result["namespaces"] == ["_semantic/knowledge", "_semantic/decisions"]
+        assert result["namespaces"] == ["semantic/knowledge", "semantic/decisions"]
 
     def test_detect_file_context_case_insensitive(self):
         """Test case-insensitive matching."""
         file_patterns = [
             {
                 "patterns": ["auth"],
-                "namespaces": ["_semantic/knowledge"],
+                "namespaces": ["semantic/knowledge"],
                 "context": "authentication",
             }
         ]
@@ -415,7 +415,7 @@ class TestDetectFileContext:
         file_patterns = [
             {
                 "patterns": ["auth", "login"],
-                "namespaces": ["_semantic/knowledge"],
+                "namespaces": ["semantic/knowledge"],
                 "context": "authentication",
             }
         ]
@@ -428,7 +428,7 @@ class TestDetectFileContext:
         file_patterns = [
             {
                 "patterns": ["db", "database", "model"],
-                "namespaces": ["_semantic/decisions"],
+                "namespaces": ["semantic/decisions"],
                 "context": "database",
             }
         ]
@@ -446,12 +446,12 @@ class TestDetectFileContext:
         file_patterns = [
             {
                 "patterns": ["test"],
-                "namespaces": ["_procedural/patterns"],
+                "namespaces": ["procedural/patterns"],
                 "context": "testing",
             },
             {
                 "patterns": ["test"],
-                "namespaces": ["_semantic/decisions"],
+                "namespaces": ["semantic/decisions"],
                 "context": "other",
             },
         ]
@@ -469,20 +469,20 @@ class TestDetectNamespaceForFile:
         file_patterns = [
             {
                 "patterns": ["auth", "login"],
-                "namespaces": ["_semantic/knowledge", "_semantic/decisions"],
+                "namespaces": ["semantic/knowledge", "semantic/decisions"],
                 "context": "authentication",
             }
         ]
 
         result = detect_namespace_for_file("/project/auth_handler.py", file_patterns)
-        assert result == "_semantic/knowledge"
+        assert result == "semantic/knowledge"
 
     def test_detect_namespace_for_file_no_match(self):
         """Test no namespace match."""
         file_patterns = [
             {
                 "patterns": ["auth"],
-                "namespaces": ["_semantic/knowledge"],
+                "namespaces": ["semantic/knowledge"],
                 "context": "authentication",
             }
         ]
@@ -508,13 +508,13 @@ class TestDetectNamespaceForFile:
         file_patterns = [
             {
                 "patterns": ["deploy"],
-                "namespaces": ["_procedural/runbooks"],
+                "namespaces": ["procedural/runbooks"],
                 "context": "deployment",
             }
         ]
 
         result = detect_namespace_for_file("/project/DEPLOY_script.sh", file_patterns)
-        assert result == "_procedural/runbooks"
+        assert result == "procedural/runbooks"
 
 
 class TestExtractKeywordsFromPath:

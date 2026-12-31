@@ -40,7 +40,7 @@ class TestGetRelationshipSuggestions:
                 "id": "a5e46807-6883-4fb2-be45-09872ae1a994",
                 "title": "JWT Authentication Decision",
                 "path": "/path/to/jwt.memory.md",
-                "namespace": "_semantic/decisions",
+                "namespace": "semantic/decisions",
                 "tags": ["auth"],
                 "score": 65,
                 "match_reasons": ["Same namespace"],
@@ -48,7 +48,7 @@ class TestGetRelationshipSuggestions:
         ]
         mock_infer.return_value = "RelatesTo"
 
-        result = get_relationship_suggestions(ontology_data, "/src/auth_handler.py", "_semantic/decisions")
+        result = get_relationship_suggestions(ontology_data, "/src/auth_handler.py", "semantic/decisions")
 
         assert result != ""
         # Suggestions use the MIF 1.4.2 kebab-case token agents should write
@@ -60,13 +60,13 @@ class TestGetRelationshipSuggestions:
     @patch("hooks.post_tool_use.extract_keywords_from_path")
     def test_no_relationships_in_ontology(self, mock_keywords):
         """Test when ontology has no relationships."""
-        result = get_relationship_suggestions({}, "/src/file.py", "_semantic/decisions")
+        result = get_relationship_suggestions({}, "/src/file.py", "semantic/decisions")
         assert result == ""
 
     @patch("hooks.post_tool_use.extract_keywords_from_path")
     def test_empty_relationships(self, mock_keywords):
         """Test when ontology has empty relationships dict."""
-        result = get_relationship_suggestions({"relationships": {}}, "/src/file.py", "_semantic/decisions")
+        result = get_relationship_suggestions({"relationships": {}}, "/src/file.py", "semantic/decisions")
         assert result == ""
 
     @patch("hooks.post_tool_use.find_related_memories_scored")
@@ -76,7 +76,7 @@ class TestGetRelationshipSuggestions:
         ontology_data = {"relationships": {"relates_to": {}}}
         mock_keywords.return_value = ""
 
-        result = get_relationship_suggestions(ontology_data, "/a/b.py", "_semantic/decisions")
+        result = get_relationship_suggestions(ontology_data, "/a/b.py", "semantic/decisions")
         assert result == ""
 
     @patch("hooks.post_tool_use.find_related_memories_scored")
@@ -87,7 +87,7 @@ class TestGetRelationshipSuggestions:
         mock_keywords.return_value = "auth handler"
         mock_search.return_value = []
 
-        result = get_relationship_suggestions(ontology_data, "/src/auth.py", "_semantic/decisions")
+        result = get_relationship_suggestions(ontology_data, "/src/auth.py", "semantic/decisions")
         assert result == ""
 
     @patch("hooks.post_tool_use.find_related_memories_scored")
@@ -103,7 +103,7 @@ class TestGetRelationshipSuggestions:
                 "title": "Memory 1",
                 "path": "/p/1.memory.md",
                 "score": 80,
-                "namespace": "_semantic/decisions",
+                "namespace": "semantic/decisions",
                 "tags": [],
                 "match_reasons": [],
             },
@@ -112,7 +112,7 @@ class TestGetRelationshipSuggestions:
                 "title": "Memory 2",
                 "path": "/p/2.memory.md",
                 "score": 60,
-                "namespace": "_semantic/decisions",
+                "namespace": "semantic/decisions",
                 "tags": [],
                 "match_reasons": [],
             },
@@ -121,14 +121,14 @@ class TestGetRelationshipSuggestions:
                 "title": "Memory 3",
                 "path": "/p/3.memory.md",
                 "score": 40,
-                "namespace": "_procedural/patterns",
+                "namespace": "procedural/patterns",
                 "tags": [],
                 "match_reasons": [],
             },
         ]
         mock_infer.side_effect = ["Supersedes", "RelatesTo", "RelatesTo"]
 
-        result = get_relationship_suggestions(ontology_data, "/src/auth.py", "_semantic/decisions")
+        result = get_relationship_suggestions(ontology_data, "/src/auth.py", "semantic/decisions")
 
         assert "Memory 1" in result
         assert "Memory 2" in result
@@ -149,14 +149,14 @@ class TestGetRelationshipSuggestions:
                 "title": "Config Setup",
                 "path": "/p/1.memory.md",
                 "score": 30,
-                "namespace": "_semantic/decisions",
+                "namespace": "semantic/decisions",
                 "tags": [],
                 "match_reasons": [],
             },
         ]
         mock_infer.return_value = "RelatesTo"
 
-        result = get_relationship_suggestions(ontology_data, "/src/config.py", "_semantic/decisions")
+        result = get_relationship_suggestions(ontology_data, "/src/config.py", "semantic/decisions")
 
         assert result.startswith("\nSuggested relationships")
         assert "[relates-to]" in result
@@ -170,12 +170,12 @@ class TestInferRelationshipType:
         """Same namespace + very high title overlap (>70%) -> Supersedes."""
         target = {
             "title": "Use Redis for caching",
-            "namespace": "_semantic/decisions",
+            "namespace": "semantic/decisions",
             "tags": ["redis", "caching"],
         }
         result = infer_relationship_type(
             source_title="Use Redis for caching layer",
-            source_namespace="_semantic/decisions",
+            source_namespace="semantic/decisions",
             source_tags=["redis"],
             target_metadata=target,
         )
@@ -185,12 +185,12 @@ class TestInferRelationshipType:
         """Same namespace + high overlap (50-70%) -> ConflictsWith."""
         target = {
             "title": "Redis caching strategy overview",
-            "namespace": "_semantic/decisions",
+            "namespace": "semantic/decisions",
             "tags": ["redis"],
         }
         result = infer_relationship_type(
             source_title="Redis caching implementation plan",
-            source_namespace="_semantic/decisions",
+            source_namespace="semantic/decisions",
             source_tags=["redis"],
             target_metadata=target,
         )
@@ -201,12 +201,12 @@ class TestInferRelationshipType:
         """Procedural source + semantic target + moderate overlap -> Implements."""
         target = {
             "title": "Redis caching decision",
-            "namespace": "_semantic/decisions",
+            "namespace": "semantic/decisions",
             "tags": ["redis"],
         }
         result = infer_relationship_type(
             source_title="Redis caching pattern",
-            source_namespace="_procedural/patterns",
+            source_namespace="procedural/patterns",
             source_tags=["redis"],
             target_metadata=target,
         )
@@ -216,12 +216,12 @@ class TestInferRelationshipType:
         """Different namespace + moderate overlap -> DerivedFrom."""
         target = {
             "title": "Redis caching strategy",
-            "namespace": "_episodic/sessions",
+            "namespace": "episodic/sessions",
             "tags": ["redis"],
         }
         result = infer_relationship_type(
             source_title="Redis caching decision",
-            source_namespace="_semantic/decisions",
+            source_namespace="semantic/decisions",
             source_tags=["redis"],
             target_metadata=target,
         )
@@ -231,12 +231,12 @@ class TestInferRelationshipType:
         """Low overlap -> RelatesTo (default)."""
         target = {
             "title": "PostgreSQL migration guide",
-            "namespace": "_procedural/migrations",
+            "namespace": "procedural/migrations",
             "tags": ["database"],
         }
         result = infer_relationship_type(
             source_title="API authentication with JWT",
-            source_namespace="_semantic/decisions",
+            source_namespace="semantic/decisions",
             source_tags=["auth"],
             target_metadata=target,
         )
@@ -246,12 +246,12 @@ class TestInferRelationshipType:
         """Same namespace but low overlap -> RelatesTo."""
         target = {
             "title": "Logging strategy",
-            "namespace": "_semantic/decisions",
+            "namespace": "semantic/decisions",
             "tags": ["logging"],
         }
         result = infer_relationship_type(
             source_title="API authentication",
-            source_namespace="_semantic/decisions",
+            source_namespace="semantic/decisions",
             source_tags=["auth"],
             target_metadata=target,
         )
@@ -259,10 +259,10 @@ class TestInferRelationshipType:
 
     def test_empty_title(self):
         """Empty title -> RelatesTo (default)."""
-        target = {"title": "", "namespace": "_semantic/decisions", "tags": []}
+        target = {"title": "", "namespace": "semantic/decisions", "tags": []}
         result = infer_relationship_type(
             source_title="Some title",
-            source_namespace="_semantic/decisions",
+            source_namespace="semantic/decisions",
             source_tags=[],
             target_metadata=target,
         )
@@ -273,7 +273,7 @@ class TestInferRelationshipType:
         target = {"title": "Same title words here", "tags": []}
         result = infer_relationship_type(
             source_title="Same title words",
-            source_namespace="_semantic/decisions",
+            source_namespace="semantic/decisions",
             source_tags=[],
             target_metadata=target,
         )
@@ -285,12 +285,12 @@ class TestInferRelationshipType:
         """Exact same title + namespace -> Supersedes."""
         target = {
             "title": "Use Redis for caching",
-            "namespace": "_semantic/decisions",
+            "namespace": "semantic/decisions",
             "tags": [],
         }
         result = infer_relationship_type(
             source_title="Use Redis for caching",
-            source_namespace="_semantic/decisions",
+            source_namespace="semantic/decisions",
             source_tags=[],
             target_metadata=target,
         )
@@ -298,10 +298,10 @@ class TestInferRelationshipType:
 
     def test_returns_pascal_case_type(self):
         """Result must be a PascalCase MIF type."""
-        target = {"title": "anything", "namespace": "_semantic/knowledge", "tags": []}
+        target = {"title": "anything", "namespace": "semantic/knowledge", "tags": []}
         result = infer_relationship_type(
             source_title="something else",
-            source_namespace="_procedural/patterns",
+            source_namespace="procedural/patterns",
             source_tags=[],
             target_metadata=target,
         )

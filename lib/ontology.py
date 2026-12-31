@@ -19,6 +19,7 @@ except ImportError:
     yaml = None
 
 from lib.mif_compat import merge_ontologies
+from lib.namespaces import BASE_TYPES, canonical_namespace, canonical_namespaces
 from lib.paths import get_v2_resolver
 
 
@@ -71,7 +72,8 @@ def load_file_patterns() -> list:
     """Load file patterns from MIF ontology discovery configuration.
 
     Returns:
-        List of dicts with keys: patterns, namespaces, context.
+        List of dicts with keys: patterns, namespaces, context. The namespaces
+        have no underscore before their base type, whatever the ontology writes.
     """
     ontology_file = get_ontology_file()
     if not ontology_file or not yaml:
@@ -91,7 +93,13 @@ def load_file_patterns() -> list:
             namespaces = fp.get("namespaces", [])
             context = fp.get("context", "")
             if pattern and namespaces:
-                patterns.append({"patterns": pattern.split("|"), "namespaces": namespaces, "context": context})
+                patterns.append(
+                    {
+                        "patterns": pattern.split("|"),
+                        "namespaces": canonical_namespaces(namespaces),
+                        "context": context,
+                    }
+                )
 
         return patterns if patterns else get_fallback_file_patterns()
 
@@ -103,7 +111,8 @@ def load_content_patterns() -> dict:
     """Load content patterns (capture trigger regexes) from MIF ontology.
 
     Returns:
-        Dict mapping namespace -> list of regex patterns.
+        Dict mapping namespace -> list of regex patterns. The namespaces have
+        no underscore before their base type, whatever the ontology writes.
     """
     patterns = {}
 
@@ -120,7 +129,7 @@ def load_content_patterns() -> dict:
             return get_fallback_content_patterns()
 
         for cp in discovery.get("content_patterns", []):
-            namespace = cp.get("namespace")
+            namespace = canonical_namespace(cp.get("namespace"))
             pattern = cp.get("pattern")
             if namespace and pattern:
                 if namespace not in patterns:
@@ -136,22 +145,25 @@ def load_content_patterns() -> dict:
 def load_ontology_namespaces() -> list:
     """Load all namespaces from MIF and custom ontology files.
 
+    A namespace that an ontology writes as ``_semantic/decisions`` and one
+    written as ``semantic/decisions`` are the same, and are listed once.
+
     Returns:
-        List of namespace path strings.
+        List of namespace path strings, without an underscore before the base type.
     """
     base_namespaces = [
-        "_semantic",
-        "_semantic/decisions",
-        "_semantic/knowledge",
-        "_semantic/entities",
-        "_episodic",
-        "_episodic/incidents",
-        "_episodic/sessions",
-        "_episodic/blockers",
-        "_procedural",
-        "_procedural/runbooks",
-        "_procedural/patterns",
-        "_procedural/migrations",
+        "semantic",
+        "semantic/decisions",
+        "semantic/knowledge",
+        "semantic/entities",
+        "episodic",
+        "episodic/incidents",
+        "episodic/sessions",
+        "episodic/blockers",
+        "procedural",
+        "procedural/runbooks",
+        "procedural/patterns",
+        "procedural/migrations",
     ]
 
     custom_namespaces = []
@@ -170,7 +182,7 @@ def load_ontology_namespaces() -> list:
             except Exception:
                 pass
 
-    return list(set(base_namespaces + custom_namespaces))
+    return list(set(base_namespaces + canonical_namespaces(custom_namespaces)))
 
 
 def _collect_namespaces(namespaces: dict, prefix: str, result: list):
@@ -198,38 +210,38 @@ def get_fallback_file_patterns() -> list:
     return [
         {
             "patterns": ["auth", "login", "session", "jwt", "oauth"],
-            "namespaces": ["_semantic/knowledge", "_semantic/decisions"],
+            "namespaces": ["semantic/knowledge", "semantic/decisions"],
             "context": "authentication",
         },
         {
             "patterns": ["api", "endpoint", "route", "controller"],
-            "namespaces": ["_semantic/knowledge", "_semantic/decisions"],
+            "namespaces": ["semantic/knowledge", "semantic/decisions"],
             "context": "API design",
         },
         {
             "patterns": ["db", "database", "model", "schema", "migration"],
-            "namespaces": ["_semantic/decisions", "_procedural/migrations"],
+            "namespaces": ["semantic/decisions", "procedural/migrations"],
             "context": "database",
         },
-        {"patterns": ["test", "spec", "mock", "fixture"], "namespaces": ["_procedural/patterns"], "context": "testing"},
+        {"patterns": ["test", "spec", "mock", "fixture"], "namespaces": ["procedural/patterns"], "context": "testing"},
         {
             "patterns": ["config", "settings", "env"],
-            "namespaces": ["_semantic/decisions", "_semantic/knowledge"],
+            "namespaces": ["semantic/decisions", "semantic/knowledge"],
             "context": "configuration",
         },
         {
             "patterns": ["deploy", "docker", "kubernetes", "helm"],
-            "namespaces": ["_procedural/runbooks", "_semantic/decisions"],
+            "namespaces": ["procedural/runbooks", "semantic/decisions"],
             "context": "deployment",
         },
         {
             "patterns": ["security", "encrypt", "hash", "sanitize"],
-            "namespaces": ["_semantic/knowledge", "_semantic/decisions"],
+            "namespaces": ["semantic/knowledge", "semantic/decisions"],
             "context": "security",
         },
         {
             "patterns": ["service", "component", "module"],
-            "namespaces": ["_semantic/entities", "_semantic/decisions"],
+            "namespaces": ["semantic/entities", "semantic/decisions"],
             "context": "components",
         },
     ]
@@ -241,7 +253,7 @@ def get_fallback_content_patterns() -> dict:
     Used when ontology loading fails or discovery is disabled.
     """
     return {
-        "_semantic/decisions": [
+        "semantic/decisions": [
             r"\blet'?s use\b",
             r"\bwe'?ll use\b",
             r"\bdecided to\b",
@@ -249,26 +261,26 @@ def get_fallback_content_patterns() -> dict:
             r"\bdecision:\b",
             r"\bselected\b",
         ],
-        "_semantic/knowledge": [
+        "semantic/knowledge": [
             r"\blearned that\b",
             r"\bturns out\b",
             r"\bthe fix was\b",
         ],
-        "_procedural/patterns": [
+        "procedural/patterns": [
             r"\bshould always\b",
             r"\balways use\b",
             r"\bconvention\b",
         ],
-        "_episodic/blockers": [
+        "episodic/blockers": [
             r"\bblocked by\b",
             r"\bstuck on\b",
         ],
-        "_episodic/incidents": [
+        "episodic/incidents": [
             r"\boutage\b",
             r"\bincident\b",
             r"\bpostmortem\b",
         ],
-        "_procedural/runbooks": [
+        "procedural/runbooks": [
             r"\brunbook\b",
             r"\bplaybook\b",
             r"\bSOP\b",
@@ -287,8 +299,11 @@ def validate_memory_against_ontology(
     1. Namespace is defined in the ontology's namespace hierarchy
     2. Memory type matches the namespace's expected cognitive type
 
+    Both spellings of a namespace are accepted, in the memory and in the
+    ontology: ``_semantic/decisions`` is ``semantic/decisions``.
+
     Args:
-        namespace: Full namespace path (e.g., "_semantic/decisions")
+        namespace: Full namespace path (e.g., "semantic/decisions")
         memory_type: Memory type (e.g., "semantic", "episodic", "procedural")
         ontology_data: Parsed ontology YAML dict (from load_ontology_data())
 
@@ -300,31 +315,33 @@ def validate_memory_against_ontology(
     if not ontology_data:
         return errors  # No ontology loaded, skip validation
 
-    # Collect all valid namespaces from ontology
+    # Collect all valid namespaces from ontology, and compare in one spelling
     valid_namespaces: list[str] = []
     if "namespaces" in ontology_data:
         _collect_namespaces(ontology_data["namespaces"], "", valid_namespaces)
+    valid_namespaces = canonical_namespaces(valid_namespaces)
+    written_namespace = namespace
+    namespace = canonical_namespace(namespace)
 
     # Validate namespace exists in ontology
     if valid_namespaces and namespace not in valid_namespaces:
-        # Allow bare top-level namespaces (e.g., "_semantic") only if they are
-        # explicitly defined; unknown sub-namespaces like "_semantic/does_not_exist"
+        # Allow bare top-level namespaces (e.g., "semantic") only if they are
+        # explicitly defined; unknown sub-namespaces like "semantic/does_not_exist"
         # must be rejected even when the top-level prefix exists.
         top_level = namespace.split("/")[0] if namespace else ""
         if not (namespace == top_level and top_level in valid_namespaces):
-            errors.append(f"Unknown namespace '{namespace}'. Valid namespaces: {', '.join(sorted(valid_namespaces))}")
+            errors.append(
+                f"Unknown namespace '{written_namespace}'. Valid namespaces: {', '.join(sorted(valid_namespaces))}"
+            )
 
     # Validate type matches namespace prefix
     if namespace and memory_type:
-        expected_type_map = {
-            "_semantic": "semantic",
-            "_episodic": "episodic",
-            "_procedural": "procedural",
-        }
         top_level = namespace.split("/")[0]
-        expected_type = expected_type_map.get(top_level)
+        expected_type = top_level if top_level in BASE_TYPES else None
         if expected_type and memory_type != expected_type:
-            errors.append(f"Type '{memory_type}' does not match namespace '{namespace}' (expected '{expected_type}')")
+            errors.append(
+                f"Type '{memory_type}' does not match namespace '{written_namespace}' (expected '{expected_type}')"
+            )
 
     return errors
 
@@ -367,7 +384,7 @@ def get_ontology_info() -> dict:
         if "namespaces" in mif_data:
             ns_list = []
             _collect_namespaces(mif_data["namespaces"], "", ns_list)
-            info["namespaces"] = ns_list
+            info["namespaces"] = canonical_namespaces(ns_list)
         info["entity_types"] = _extract_entity_type_names(mif_data)
         if "traits" in mif_data:
             info["traits"] = mif_data["traits"]
@@ -399,7 +416,7 @@ def get_ontology_info() -> dict:
         if "namespaces" in data:
             ns_list = []
             _collect_namespaces(data["namespaces"], "", ns_list)
-            info["namespaces"].extend(n for n in ns_list if n not in info["namespaces"])
+            info["namespaces"].extend(n for n in canonical_namespaces(ns_list) if n not in info["namespaces"])
         for name in _extract_entity_type_names(data):
             if name not in info["entity_types"]:
                 info["entity_types"].append(name)

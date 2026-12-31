@@ -217,7 +217,11 @@ def validate_url(value: str) -> bool:
 
 
 def validate_namespace(value: str) -> bool:
-    """Validate namespace format: _?{namespace}/{scope}."""
+    """Validate namespace format: {namespace}/{scope}.
+
+    The base type may have an underscore before it ("_semantic/decisions"):
+    that older spelling stays valid, and nothing warns of it.
+    """
     namespace_pattern = r"^_?[a-z]+/[a-z]+$"
     return bool(re.match(namespace_pattern, value))
 
@@ -721,7 +725,7 @@ def capture_as_memory(
     timestamp = now.isoformat().replace("+00:00", "Z")
 
     # Choose namespace based on errors
-    namespace = "blockers/project" if s["errors"] > 0 else "_episodic/project"
+    namespace = "blockers/project" if s["errors"] > 0 else "episodic/project"
 
     # Build memory content
     content_lines = [

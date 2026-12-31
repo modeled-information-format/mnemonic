@@ -4,6 +4,8 @@ import re
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
+from lib.namespaces import BASE_TYPES, canonical_namespace
+
 from .memory_file import UUID_PATTERN, MemoryFile
 from .report import Report
 
@@ -67,7 +69,7 @@ class LinkIndex:
     def _get_project_dir(path: Path, root: Path) -> str:
         """Get the project-level directory for a memory path.
 
-        Given root=/a/b/zircote and path=/a/b/zircote/myproject/_semantic/foo.memory.md,
+        Given root=/a/b/zircote and path=/a/b/zircote/myproject/semantic/foo.memory.md,
         returns 'myproject'.
         """
         try:
@@ -340,9 +342,10 @@ def _extract_keywords(text: str) -> Set[str]:
 def _get_project_from_path(path: Path) -> str:
     """Extract project name from memory path (first dir after org root)."""
     parts = path.parts
-    # Find the cognitive triad dir (_semantic, _procedural, _episodic) and take one before
+    # Find the cognitive triad dir and take one before. It is "semantic",
+    # "procedural" or "episodic", or the older "_semantic" and so on.
     for i, part in enumerate(parts):
-        if part.startswith("_") and part.lstrip("_") in ("semantic", "procedural", "episodic"):
+        if canonical_namespace(part) in BASE_TYPES:
             return parts[i - 1] if i > 0 else ""
     return ""
 
@@ -356,7 +359,7 @@ def link_orphans(
 
     Scoring signals:
     - Same project directory: +20
-    - Same cognitive type (_semantic, _procedural, _episodic): +15
+    - Same cognitive type (semantic, procedural, episodic): +15
     - Same sub-namespace: +10
     - Shared title keywords: +10 per keyword
     - Shared tags: +10 per tag
@@ -378,7 +381,8 @@ def link_orphans(
     for path in index.all_paths:
         mem = MemoryFile(path)
         title = mem.title or ""
-        ns = mem.namespace or ""
+        # One spelling, so that "_semantic/decisions" equals "semantic/decisions"
+        ns = canonical_namespace(mem.namespace or "")
         tags_raw = mem.get("tags")
         tags: Set[str] = set()
         if isinstance(tags_raw, list):

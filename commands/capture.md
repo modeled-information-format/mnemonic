@@ -25,10 +25,10 @@ Capture a new memory to the mnemonic filesystem.
 
 ## Arguments
 
-- `<namespace>` - Required. Hierarchical namespace path using cognitive triad (prefixed with _ for filesystem disambiguation):
-  - **Semantic** (facts/knowledge): `_semantic/decisions`, `_semantic/knowledge`, `_semantic/entities`
-  - **Episodic** (events/experiences): `_episodic/incidents`, `_episodic/sessions`, `_episodic/blockers`
-  - **Procedural** (processes/steps): `_procedural/runbooks`, `_procedural/patterns`, `_procedural/migrations`
+- `<namespace>` - Required. Hierarchical namespace path using cognitive triad. The older spelling with an underscore before the base type (`_semantic/decisions`) names the same namespace, and the memory is saved without it:
+  - **Semantic** (facts/knowledge): `semantic/decisions`, `semantic/knowledge`, `semantic/entities`
+  - **Episodic** (events/experiences): `episodic/incidents`, `episodic/sessions`, `episodic/blockers`
+  - **Procedural** (processes/steps): `procedural/runbooks`, `procedural/patterns`, `procedural/migrations`
 - `<title>` - Required. Human-readable title for the memory
 - `--type` - Memory type: semantic (default), episodic, or procedural
 - `--tags` - Comma-separated list of tags
@@ -49,6 +49,12 @@ TYPE="${TYPE:-semantic}"
 SCOPE="${SCOPE:-project}"
 CONFIDENCE="${CONFIDENCE:-0.95}"
 TAGS="${TAGS:-}"
+
+# A namespace has no underscore before its base type. "_semantic/decisions" is
+# the older spelling of "semantic/decisions": take it, and write the new one.
+case "$NAMESPACE" in
+    _semantic|_semantic/*|_episodic|_episodic/*|_procedural|_procedural/*) NAMESPACE="${NAMESPACE#_}" ;;
+esac
 ```
 
 ### Step 2: Validate Namespace
@@ -126,9 +132,9 @@ ORG=$(git remote get-url origin 2>/dev/null | sed -E 's|.*[:/]([^/]+)/[^/]+\.git
 ```bash
 # Infer expected type from namespace path
 case "$NAMESPACE" in
-    _semantic/*) EXPECTED_TYPE="semantic" ;;
-    _procedural/*) EXPECTED_TYPE="procedural" ;;
-    _episodic/*) EXPECTED_TYPE="episodic" ;;
+    semantic/*) EXPECTED_TYPE="semantic" ;;
+    procedural/*) EXPECTED_TYPE="procedural" ;;
+    episodic/*) EXPECTED_TYPE="episodic" ;;
     *) EXPECTED_TYPE="$TYPE" ;;
 esac
 
@@ -260,7 +266,7 @@ provenance:
 **Validation (MANDATORY — do NOT skip):** After writing, read the first 10 lines of the file and verify:
 1. `id:` contains a real UUID matching `[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}` (not "PLACEHOLDER", "${UUID}", or any template variable)
 2. `created:` contains a real ISO 8601 timestamp (not "PLACEHOLDER", "${DATE}", or any template variable)
-3. `type:` matches the namespace path (`_semantic/` → semantic, `_procedural/` → procedural, `_episodic/` → episodic)
+3. `type:` matches the namespace path (`semantic/` → semantic, `procedural/` → procedural, `episodic/` → episodic)
 
 If ANY check fails, delete the file and re-run from Step 3.
 
@@ -308,15 +314,15 @@ echo "  Type: $TYPE"
 ## Example Usage
 
 ```
-/mnemonic:capture _semantic/decisions "Use PostgreSQL for data storage" --tags database,architecture
-/mnemonic:capture _procedural/patterns "Repository pattern for data access" --tags database,patterns
-/mnemonic:capture _episodic/incidents "Database connection timeout issue" --type episodic
+/mnemonic:capture semantic/decisions "Use PostgreSQL for data storage" --tags database,architecture
+/mnemonic:capture procedural/patterns "Repository pattern for data access" --tags database,patterns
+/mnemonic:capture episodic/incidents "Database connection timeout issue" --type episodic
 ```
 
 ### Example with Citations
 
 ```
-/mnemonic:capture _semantic/knowledge "PostgreSQL JSON Performance" --tags database,performance --citations '[{"type":"paper","title":"PostgreSQL vs MySQL Performance","url":"https://arxiv.org/abs/2024.12345","author":"Smith et al.","relevance":0.95}]'
+/mnemonic:capture semantic/knowledge "PostgreSQL JSON Performance" --tags database,performance --citations '[{"type":"paper","title":"PostgreSQL vs MySQL Performance","url":"https://arxiv.org/abs/2024.12345","author":"Smith et al.","relevance":0.95}]'
 ```
 
 ## Output

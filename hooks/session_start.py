@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from lib.config import get_memory_root
 from lib.memory_reader import get_memory_summary
+from lib.namespaces import canonical_namespace
 from lib.ontology import get_ontology_info, load_ontology_namespaces
 from lib.paths import (
     Scope,
@@ -86,6 +87,8 @@ def count_memories_by_namespace() -> dict:
         for memory_file in base_path.rglob("*.memory.md"):
             parts = memory_file.parts
             for part in parts:
+                # A folder saved before may be "_semantic": it counts as "semantic"
+                part = canonical_namespace(part)
                 if part in all_namespaces:
                     counts[part] = counts.get(part, 0) + 1
                     break
@@ -188,7 +191,8 @@ def find_project_relevant_memories(project: str) -> list:
 
                 if f"/{project}" in header or f"project: {project}" in header.lower():
                     relevant.append(str(memory_file))
-                elif "_semantic/decisions" in header or "_procedural/patterns" in header:
+                elif "semantic/decisions" in header or "procedural/patterns" in header:
+                    # Each also matches the older spelling with the underscore
                     relevant.append(str(memory_file))
 
             except Exception:

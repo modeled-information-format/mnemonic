@@ -22,6 +22,28 @@ except ImportError:
 
 logger = logging.getLogger(__name__)
 
+_BASE_TYPES = ("semantic", "episodic", "procedural")
+
+
+def canonical_namespace(namespace: str) -> str:
+    """Return the namespace without an underscore before its base type.
+
+    ``_semantic/decisions`` and ``semantic/decisions`` are one namespace (MIF
+    specification, section 10.2); the second is the spelling to write. A custom
+    namespace or a visibility prefix such as ``_shared`` is returned unchanged.
+
+    Deliberate copy of ``lib.namespaces.canonical_namespace``: this skill
+    library is also imported with only ``skills/ontology/lib`` on
+    ``sys.path``, where the top-level ``lib`` package is not importable. Keep
+    the two in sync (``tests/unit/test_namespaces.py`` asserts they agree).
+    """
+    if not isinstance(namespace, str) or not namespace.startswith("_"):
+        return namespace
+    head, sep, rest = namespace.partition("/")
+    if head[1:] in _BASE_TYPES:
+        return head[1:] + sep + rest
+    return namespace
+
 
 @dataclass
 class Trait:
@@ -132,8 +154,8 @@ class Ontology:
     discovery: DiscoveryConfig = field(default_factory=DiscoveryConfig)
 
     def get_namespace(self, name: str) -> Optional[Namespace]:
-        """Get namespace by name."""
-        return self.namespaces.get(name)
+        """Get namespace by name, in either spelling."""
+        return self.namespaces.get(canonical_namespace(name))
 
     def get_entity_type(self, name: str) -> Optional[EntityType]:
         """Get entity type by name."""
@@ -170,20 +192,21 @@ class OntologyRegistry:
     Later sources override earlier ones for the same namespace.
     """
 
-    # Cognitive triad hierarchy (prefixed with _ for filesystem disambiguation)
+    # Cognitive triad hierarchy. No underscore before the base type; the older
+    # spelling with it is read as the same namespace (see canonical_namespace)
     BASE_NAMESPACES = [
-        "_semantic",
-        "_semantic/decisions",
-        "_semantic/knowledge",
-        "_semantic/entities",
-        "_episodic",
-        "_episodic/incidents",
-        "_episodic/sessions",
-        "_episodic/blockers",
-        "_procedural",
-        "_procedural/runbooks",
-        "_procedural/patterns",
-        "_procedural/migrations",
+        "semantic",
+        "semantic/decisions",
+        "semantic/knowledge",
+        "semantic/entities",
+        "episodic",
+        "episodic/incidents",
+        "episodic/sessions",
+        "episodic/blockers",
+        "procedural",
+        "procedural/runbooks",
+        "procedural/patterns",
+        "procedural/migrations",
     ]
 
     BASE_TYPES = ["semantic", "episodic", "procedural"]
@@ -295,7 +318,7 @@ class OntologyRegistry:
 
     def get_ontology_for_namespace(self, namespace: str) -> Optional[Ontology]:
         """Get the ontology that defines a namespace."""
-        ontology_id = self._namespace_map.get(namespace)
+        ontology_id = self._namespace_map.get(canonical_namespace(namespace))
         return self._ontologies.get(ontology_id) if ontology_id else None
 
     def get_all_namespaces(self) -> List[str]:
@@ -330,7 +353,7 @@ class OntologyRegistry:
 
     def is_custom_namespace(self, namespace: str) -> bool:
         """Check if namespace is custom (not a base namespace)."""
-        return namespace not in self.BASE_NAMESPACES
+        return canonical_namespace(namespace) not in self.BASE_NAMESPACES
 
     def is_custom_type(self, type_name: str) -> bool:
         """Check if type is a custom entity type."""
@@ -350,15 +373,15 @@ class OntologyRegistry:
         for ontology_id, ontology in self._ontologies.items():
             if not ontology.discovery.enabled:
                 continue
-            if namespace and namespace not in ontology.namespaces:
+            if namespace and canonical_namespace(namespace) not in ontology.namespaces:
                 continue
             for pattern in ontology.discovery.patterns:
                 patterns.append((ontology_id, pattern))
         return patterns
 
     def validate_namespace(self, namespace: str) -> bool:
-        """Check if a namespace is valid."""
-        return namespace in self.get_all_namespaces()
+        """Check if a namespace is valid, in either spelling."""
+        return canonical_namespace(namespace) in self.get_all_namespaces()
 
     def validate_type(self, type_name: str) -> bool:
         """Check if a type is valid."""
@@ -441,8 +464,10 @@ class OntologyRegistry:
             source_path=source_path,
         )
 
-        # Parse namespaces (including hierarchical children)
+        # Parse namespaces (including hierarchical children). An ontology may
+        # write "semantic" or "semantic"; both are registered as "semantic".
         for ns_name, ns_data in data.get("namespaces", {}).items():
+            ns_name = canonical_namespace(ns_name)
             if isinstance(ns_data, str):
                 ns_data = {"description": ns_data}
 
@@ -453,7 +478,7 @@ class OntologyRegistry:
                 type_hint=ns_data.get("type_hint", "semantic"),
             )
 
-            # Register child namespaces with full paths (e.g., _semantic/decisions)
+            # Register child namespaces with full paths (e.g., semantic/decisions)
             children = ns_data.get("children", {})
             for child_name, child_data in children.items():
                 if isinstance(child_data, str):

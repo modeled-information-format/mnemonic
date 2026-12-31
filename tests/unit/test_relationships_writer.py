@@ -26,7 +26,7 @@ class TestAddRelationship:
     def test_add_to_file_without_relationships(self, tmp_path):
         """Add relationship to a file that has no relationships section."""
         mem = tmp_path / "test.memory.md"
-        mem.write_text('---\nid: aaa-111\ntitle: "Test"\nnamespace: _semantic/decisions\n---\n\n# Test\n\nBody text.\n')
+        mem.write_text('---\nid: aaa-111\ntitle: "Test"\nnamespace: semantic/decisions\n---\n\n# Test\n\nBody text.\n')
 
         result = add_relationship(str(mem), REL_RELATES_TO, "bbb-222", label="Related memory")
 
@@ -130,7 +130,7 @@ class TestAddRelationship:
         """All existing frontmatter fields are preserved."""
         mem = tmp_path / "test.memory.md"
         mem.write_text(
-            '---\nid: aaa-111\ntype: semantic\nnamespace: _semantic/decisions\ntitle: "Test"\n'
+            '---\nid: aaa-111\ntype: semantic\nnamespace: semantic/decisions\ntitle: "Test"\n'
             "created: 2026-01-01T00:00:00Z\ntags:\n  - auth\n  - jwt\n---\n\nBody.\n"
         )
 
@@ -139,7 +139,7 @@ class TestAddRelationship:
         content = mem.read_text()
         assert "id: aaa-111" in content
         assert "type: semantic" in content
-        assert "namespace: _semantic/decisions" in content
+        assert "namespace: semantic/decisions" in content
         assert "created: 2026-01-01T00:00:00Z" in content
         assert "  - auth" in content
         assert "  - jwt" in content
