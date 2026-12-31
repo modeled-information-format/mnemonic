@@ -85,21 +85,25 @@ echo ""
 
 ```bash
 echo "Memory Counts by Cognitive Type:"
-SEMANTIC=$(find "$HOME/.claude/mnemonic" -path "*/_semantic/*" -name "*.memory.md" 2>/dev/null | wc -l | tr -d ' ')
-EPISODIC=$(find "$HOME/.claude/mnemonic" -path "*/_episodic/*" -name "*.memory.md" 2>/dev/null | wc -l | tr -d ' ')
-PROCEDURAL=$(find "$HOME/.claude/mnemonic" -path "*/_procedural/*" -name "*.memory.md" 2>/dev/null | wc -l | tr -d ' ')
-echo "  _semantic: $SEMANTIC"
-echo "  _episodic: $EPISODIC"
-echo "  _procedural: $PROCEDURAL"
+# Each count takes both folders: "semantic/" and the older "_semantic/"
+count_in() {
+    find "$HOME/.claude/mnemonic" \( -path "*/$1/*" -o -path "*/_$1/*" \) -name "*.memory.md" 2>/dev/null | wc -l | tr -d ' '
+}
+SEMANTIC=$(count_in semantic)
+EPISODIC=$(count_in episodic)
+PROCEDURAL=$(count_in procedural)
+echo "  semantic: $SEMANTIC"
+echo "  episodic: $EPISODIC"
+echo "  procedural: $PROCEDURAL"
 echo "  TOTAL: $((SEMANTIC + EPISODIC + PROCEDURAL))"
 echo ""
 
 echo "Memory Counts by Namespace:"
 TOTAL=0
-for ns in _semantic/decisions _semantic/knowledge _semantic/entities \
-          _episodic/incidents _episodic/sessions _episodic/blockers \
-          _procedural/runbooks _procedural/patterns _procedural/migrations; do
-    count=$(find "$HOME/.claude/mnemonic" -path "*/$ns/*" -name "*.memory.md" 2>/dev/null | wc -l | tr -d ' ')
+for ns in semantic/decisions semantic/knowledge semantic/entities \
+          episodic/incidents episodic/sessions episodic/blockers \
+          procedural/runbooks procedural/patterns procedural/migrations; do
+    count=$(count_in "$ns")
     TOTAL=$((TOTAL + count))
     [ "$count" -gt 0 ] && echo "  $ns: $count"
 done

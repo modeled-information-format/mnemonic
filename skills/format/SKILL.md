@@ -82,7 +82,7 @@ created: 2026-01-23T10:30:00Z
 
 # COMMON
 modified: 2026-01-23T14:22:00Z
-namespace: _semantic/decisions/project
+namespace: semantic/decisions/project
 tags:
   - architecture
   - database
@@ -159,9 +159,9 @@ Content in markdown format.
 
 | Type | Use For | Namespace Pattern |
 |------|---------|-------------------|
-| `semantic` | Facts, specs, configs, definitions | `_semantic/{subtype}/project` |
-| `episodic` | Debug sessions, incidents, discoveries | `_episodic/{subtype}/project` |
-| `procedural` | Runbooks, how-to guides, workflows | `_procedural/{subtype}/project` |
+| `semantic` | Facts, specs, configs, definitions | `semantic/{subtype}/project` |
+| `episodic` | Debug sessions, incidents, discoveries | `episodic/{subtype}/project` |
+| `procedural` | Runbooks, how-to guides, workflows | `procedural/{subtype}/project` |
 
 ---
 
@@ -207,7 +207,7 @@ See [Quick Start](#quick-start-minimal-memory) above for the minimal template. B
 ---
 id: <generate with: uuidgen | tr '[:upper:]' '[:lower:]'>
 type: semantic
-namespace: _semantic/decisions/project
+namespace: semantic/decisions/project
 created: <generate with: date -u +"%Y-%m-%dT%H:%M:%SZ">
 title: "Decision: {what}"
 tags: [architecture]

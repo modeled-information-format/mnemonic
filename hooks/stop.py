@@ -244,7 +244,7 @@ def main():
 
         pending_display = "\n".join(pending_list)
         first_item = all_pending[0]
-        first_ns = first_item.get("namespaces", ["_semantic/knowledge"])[0]
+        first_ns = first_item.get("namespaces", ["semantic/knowledge"])[0]
         first_topic = first_item.get("topic", "this item")
 
         output = {

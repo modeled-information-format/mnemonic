@@ -67,9 +67,9 @@ cat "$HOME/.claude/mnemonic/ontology.yaml" 2>/dev/null
 ```
 Loaded ontologies:
   - mif-base v1.0.0
-    Namespaces: semantic/, _semantic/decisions, _semantic/knowledge, _semantic/entities,
-                episodic/, _episodic/incidents, _episodic/sessions, _episodic/blockers,
-                procedural/, _procedural/runbooks, _procedural/patterns, _procedural/migrations
+    Namespaces: semantic/, semantic/decisions, semantic/knowledge, semantic/entities,
+                episodic/, episodic/incidents, episodic/sessions, episodic/blockers,
+                procedural/, procedural/runbooks, procedural/patterns, procedural/migrations
     Traits: timestamped, confidence, provenance
     Relationships: relates-to, supersedes, derived-from
 

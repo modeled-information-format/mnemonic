@@ -98,16 +98,16 @@ mkdir -p "$STORE_PATH_EXPANDED"/"$ORG"/"$PROJECT"
 mkdir -p "$STORE_PATH_EXPANDED"/"$ORG"  # For org-wide memories
 
 # Cognitive triad namespaces (project-specific)
-for ns in _semantic/decisions _semantic/knowledge _semantic/entities \
-          _episodic/incidents _episodic/sessions _episodic/blockers \
-          _procedural/runbooks _procedural/patterns _procedural/migrations; do
+for ns in semantic/decisions semantic/knowledge semantic/entities \
+          episodic/incidents episodic/sessions episodic/blockers \
+          procedural/runbooks procedural/patterns procedural/migrations; do
     mkdir -p "$STORE_PATH_EXPANDED"/"$ORG"/"$PROJECT"/"$ns"
 done
 
 # Org-wide namespaces (shared across projects)
-for ns in _semantic/decisions _semantic/knowledge _semantic/entities \
-          _episodic/incidents _episodic/sessions _episodic/blockers \
-          _procedural/runbooks _procedural/patterns _procedural/migrations; do
+for ns in semantic/decisions semantic/knowledge semantic/entities \
+          episodic/incidents episodic/sessions episodic/blockers \
+          procedural/runbooks procedural/patterns procedural/migrations; do
     mkdir -p "$STORE_PATH_EXPANDED"/"$ORG"/"$ns"
 done
 
@@ -219,7 +219,7 @@ fi
 UUID=$(uuidgen 2>/dev/null | tr '[:upper:]' '[:lower:]' || python3 -c "import uuid; print(uuid.uuid4())")
 DATE=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 
-MEMORY_DIR="$STORE_PATH_EXPANDED/$ORG/$PROJECT/_semantic/knowledge"
+MEMORY_DIR="$STORE_PATH_EXPANDED/$ORG/$PROJECT/semantic/knowledge"
 mkdir -p "$MEMORY_DIR"
 
 cat > "$MEMORY_DIR/${UUID}-mnemonic-initialized.memory.md" << EOF
@@ -227,7 +227,7 @@ cat > "$MEMORY_DIR/${UUID}-mnemonic-initialized.memory.md" << EOF
 id: ${UUID}
 title: "Mnemonic initialized for ${PROJECT}"
 type: semantic
-namespace: _semantic/knowledge
+namespace: semantic/knowledge
 created: ${DATE}
 modified: ${DATE}
 tags:
@@ -258,15 +258,15 @@ Project ${PROJECT} has been configured to use mnemonic memory.
 
 All memories stored under \`${STORE_PATH_EXPANDED}/${ORG}/${PROJECT}/\`:
 
-- \`_semantic/decisions/\` - Architectural choices
-- \`_semantic/knowledge/\` - APIs, context, learnings
-- \`_semantic/entities/\` - Entity definitions
-- \`_episodic/incidents/\` - Production issues
-- \`_episodic/sessions/\` - Debug sessions
-- \`_episodic/blockers/\` - Impediments
-- \`_procedural/runbooks/\` - Operational procedures
-- \`_procedural/patterns/\` - Code conventions
-- \`_procedural/migrations/\` - Migration steps
+- \`semantic/decisions/\` - Architectural choices
+- \`semantic/knowledge/\` - APIs, context, learnings
+- \`semantic/entities/\` - Entity definitions
+- \`episodic/incidents/\` - Production issues
+- \`episodic/sessions/\` - Debug sessions
+- \`episodic/blockers/\` - Impediments
+- \`procedural/runbooks/\` - Operational procedures
+- \`procedural/patterns/\` - Code conventions
+- \`procedural/migrations/\` - Migration steps
 EOF
 ```
 
@@ -284,8 +284,8 @@ After running, verify:
 test -f ~/.config/mnemonic/config.json && echo "✓ Config file"
 grep -q "## Mnemonic Memory System" ~/.claude/CLAUDE.md && echo "✓ User config"
 test -d "$STORE_PATH_EXPANDED"/.git && echo "✓ Git initialized"
-test -d "$STORE_PATH_EXPANDED"/"$ORG"/"$PROJECT"/_semantic/decisions && echo "✓ Project directories"
-ls "$STORE_PATH_EXPANDED"/"$ORG"/"$PROJECT"/_semantic/knowledge/*-mnemonic-initialized.memory.md 2>/dev/null && echo "✓ Initial memory"
+test -d "$STORE_PATH_EXPANDED"/"$ORG"/"$PROJECT"/semantic/decisions && echo "✓ Project directories"
+ls "$STORE_PATH_EXPANDED"/"$ORG"/"$PROJECT"/semantic/knowledge/*-mnemonic-initialized.memory.md 2>/dev/null && echo "✓ Initial memory"
 ```
 
 ## Output

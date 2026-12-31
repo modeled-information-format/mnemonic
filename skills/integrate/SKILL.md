@@ -208,7 +208,7 @@ PROTOCOL=$(cat "${CLAUDE_PLUGIN_ROOT}/templates/mnemonic-protocol.md")
 
 See template content in "Sentinel Markers" section above.
 
-**Namespaces:** Run `/mnemonic:list --namespaces` to see available namespaces from loaded ontologies. Base namespaces include `_semantic/*`, `_episodic/*`, and `_procedural/*` from mif-base ontology.
+**Namespaces:** Run `/mnemonic:list --namespaces` to see available namespaces from loaded ontologies. Base namespaces include `semantic/*`, `episodic/*`, and `procedural/*` from mif-base ontology.
 
 ### Graceful Fallthrough
 
@@ -235,8 +235,8 @@ def main():
 
     # Detect capture-worthy files
     namespace = None
-    if "/adr/" in file_path: namespace = "_semantic/decisions"
-    elif "/docs/" in file_path: namespace = "_semantic/knowledge"
+    if "/adr/" in file_path: namespace = "semantic/decisions"
+    elif "/docs/" in file_path: namespace = "semantic/knowledge"
 
     if namespace:
         print(json.dumps({

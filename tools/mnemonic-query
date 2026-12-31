@@ -53,6 +53,7 @@ from typing import Optional
 # Add project root to path for lib imports
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+from lib.namespaces import canonical_namespace, namespace_spellings
 from lib.paths import get_v2_resolver
 
 
@@ -200,19 +201,26 @@ def match_filter(file_path: Path, qf: QueryFilter) -> bool:
     if value is None:
         return False
 
+    wanted = qf.value
+    if qf.field == "namespace":
+        # "_semantic/decisions" and "semantic/decisions" are one namespace
+        value = canonical_namespace(value)
+        wanted = canonical_namespace(wanted)
+
     # Handle different operators
     if qf.operator == "=":
         # Exact match or pattern match for namespace
         if qf.field == "namespace" and "*" in qf.value:
-            pattern = qf.value.replace("*", ".*")
-            return bool(re.match(pattern, value))
+            # A pattern in either spelling finds a memory in either spelling
+            patterns = {qf.value.replace("*", ".*"), wanted.replace("*", ".*")}
+            return any(re.match(pattern, spelling) for pattern in patterns for spelling in namespace_spellings(value))
         if qf.field == "title":
             # Regex pattern match for title
             return bool(re.search(qf.value, value, re.IGNORECASE))
-        return value.lower() == qf.value.lower()
+        return value.lower() == wanted.lower()
 
     elif qf.operator == "!=":
-        return value.lower() != qf.value.lower()
+        return value.lower() != wanted.lower()
 
     elif qf.operator in (">", ">=", "<", "<="):
         _OPS = {">": op.gt, ">=": op.ge, "<": op.lt, "<=": op.le}

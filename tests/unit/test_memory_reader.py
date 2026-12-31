@@ -18,7 +18,7 @@ class TestGetMemorySummary:
         memory_file.write_text(
             """---
 title: Authentication Decision
-namespace: _semantic/decisions
+namespace: semantic/decisions
 tags: [auth, jwt, security]
 ---
 
@@ -56,7 +56,7 @@ It should still parse correctly.
         memory_file.write_text(
             """---
 title: "Authentication Decision"
-namespace: _semantic/decisions
+namespace: semantic/decisions
 ---
 
 Content here.
@@ -72,7 +72,7 @@ Content here.
         memory_file.write_text(
             """---
 title: Authentication Decision
-namespace: _semantic/decisions
+namespace: semantic/decisions
 ---
 
 Content here.
@@ -123,7 +123,7 @@ title: Long Memory
         memory_file.write_text(
             """---
 title: Only Frontmatter
-namespace: _semantic/decisions
+namespace: semantic/decisions
 ---
 """
         )
@@ -316,7 +316,7 @@ This is a very long summary that should be truncated at the specified length.
         memory_file.write_text(
             """---
 title: JWT Authentication Implementation
-namespace: _semantic/decisions
+namespace: semantic/decisions
 tags: [authentication, jwt, security, api]
 created_at: 2024-01-15T10:30:00Z
 ---

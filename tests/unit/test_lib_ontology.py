@@ -104,12 +104,12 @@ class TestLoadFilePatterns:
                 "file_patterns": [
                     {
                         "pattern": "auth|login|session",
-                        "namespaces": ["_semantic/knowledge", "_semantic/decisions"],
+                        "namespaces": ["semantic/knowledge", "semantic/decisions"],
                         "context": "authentication",
                     },
                     {
                         "pattern": "api|endpoint",
-                        "namespaces": ["_semantic/knowledge"],
+                        "namespaces": ["semantic/knowledge"],
                         "context": "API design",
                     },
                 ],
@@ -121,7 +121,7 @@ class TestLoadFilePatterns:
 
         assert len(result) == 2
         assert result[0]["patterns"] == ["auth", "login", "session"]
-        assert result[0]["namespaces"] == ["_semantic/knowledge", "_semantic/decisions"]
+        assert result[0]["namespaces"] == ["semantic/knowledge", "semantic/decisions"]
         assert result[0]["context"] == "authentication"
 
     @patch("lib.ontology.get_ontology_file")
@@ -184,12 +184,12 @@ class TestLoadFilePatterns:
                 "file_patterns": [
                     {
                         "pattern": "auth",
-                        "namespaces": ["_semantic/knowledge"],
+                        "namespaces": ["semantic/knowledge"],
                         "context": "authentication",
                     },
                     {
                         "pattern": "",  # Invalid: empty pattern
-                        "namespaces": ["_semantic/knowledge"],
+                        "namespaces": ["semantic/knowledge"],
                         "context": "empty",
                     },
                     {
@@ -221,9 +221,9 @@ class TestLoadContentPatterns:
             "discovery": {
                 "enabled": True,
                 "content_patterns": [
-                    {"namespace": "_semantic/decisions", "pattern": r"\bdecided to\b"},
-                    {"namespace": "_semantic/decisions", "pattern": r"\bgoing with\b"},
-                    {"namespace": "_semantic/knowledge", "pattern": r"\blearned that\b"},
+                    {"namespace": "semantic/decisions", "pattern": r"\bdecided to\b"},
+                    {"namespace": "semantic/decisions", "pattern": r"\bgoing with\b"},
+                    {"namespace": "semantic/knowledge", "pattern": r"\blearned that\b"},
                 ],
             }
         }
@@ -232,11 +232,11 @@ class TestLoadContentPatterns:
             result = load_content_patterns()
 
         assert isinstance(result, dict)
-        assert "_semantic/decisions" in result
-        assert len(result["_semantic/decisions"]) == 2
-        assert r"\bdecided to\b" in result["_semantic/decisions"]
-        assert "_semantic/knowledge" in result
-        assert len(result["_semantic/knowledge"]) == 1
+        assert "semantic/decisions" in result
+        assert len(result["semantic/decisions"]) == 2
+        assert r"\bdecided to\b" in result["semantic/decisions"]
+        assert "semantic/knowledge" in result
+        assert len(result["semantic/knowledge"]) == 1
 
     @patch("lib.ontology.get_ontology_file")
     def test_load_content_patterns_no_file(self, mock_get_file):
@@ -247,8 +247,8 @@ class TestLoadContentPatterns:
 
         # Should return fallback patterns
         assert isinstance(result, dict)
-        assert "_semantic/decisions" in result
-        assert "_semantic/knowledge" in result
+        assert "semantic/decisions" in result
+        assert "semantic/knowledge" in result
 
     @patch("lib.ontology.get_ontology_file")
     @patch("lib.ontology.yaml")
@@ -294,8 +294,8 @@ class TestLoadOntologyNamespaces:
 
         assert isinstance(result, list)
         # Should include base namespaces
-        assert "_semantic" in result
-        assert "_semantic/decisions" in result
+        assert "semantic" in result
+        assert "semantic/decisions" in result
         # Should include custom namespaces
         assert "custom" in result
         assert "custom/category1" in result
@@ -310,9 +310,9 @@ class TestLoadOntologyNamespaces:
 
         # Should return base namespaces only
         assert isinstance(result, list)
-        assert "_semantic" in result
-        assert "_procedural" in result
-        assert "_episodic" in result
+        assert "semantic" in result
+        assert "procedural" in result
+        assert "episodic" in result
 
     @patch("lib.ontology.get_v2_resolver")
     @patch("lib.ontology.yaml")
@@ -324,8 +324,10 @@ class TestLoadOntologyNamespaces:
 
         # Should return base namespaces only
         assert isinstance(result, list)
-        assert "_semantic" in result
-        assert len([ns for ns in result if ns.startswith("_")]) >= 10
+        assert "semantic" in result
+        assert len(result) >= 10
+        # No namespace is written with an underscore before its base type
+        assert [ns for ns in result if ns.startswith("_")] == []
 
 
 class TestCollectNamespaces:
@@ -461,10 +463,10 @@ class TestGetFallbackPatterns:
         result = get_fallback_content_patterns()
 
         assert isinstance(result, dict)
-        assert "_semantic/decisions" in result
-        assert "_semantic/knowledge" in result
-        assert "_procedural/patterns" in result
-        assert "_episodic/blockers" in result
+        assert "semantic/decisions" in result
+        assert "semantic/knowledge" in result
+        assert "procedural/patterns" in result
+        assert "episodic/blockers" in result
 
     def test_get_fallback_content_patterns_structure(self):
         """Test structure of fallback content patterns."""
@@ -492,7 +494,7 @@ class TestGetOntologyInfo:
                 "version": "1.0.0",
             },
             "namespaces": {
-                "_semantic": {
+                "semantic": {
                     "children": {
                         "decisions": {},
                         "knowledge": {},
@@ -522,8 +524,8 @@ class TestGetOntologyInfo:
         assert result["loaded"] is True
         assert result["id"] == "mif-base"
         assert result["version"] == "1.0.0"
-        assert "_semantic" in result["namespaces"]
-        assert "_semantic/decisions" in result["namespaces"]
+        assert "semantic" in result["namespaces"]
+        assert "semantic/decisions" in result["namespaces"]
         assert "Document" in result["entity_types"]
         assert "versioned" in result["traits"]
         assert "relates_to" in result["relationships"]
@@ -564,7 +566,7 @@ class TestGetOntologyInfo:
 
         mif_data = {
             "ontology": {"id": "mif-base", "version": "1.0"},
-            "namespaces": {"_semantic": {}},
+            "namespaces": {"semantic": {}},
             "entity_types": [{"name": "Document"}],
             "traits": {"base_trait": {}},
             "relationships": {"relates_to": {}},
@@ -588,7 +590,7 @@ class TestGetOntologyInfo:
         assert result["loaded"] is True
         assert result["id"] == "mif-base"
         assert result["custom_id"] == "custom-ontology"
-        assert "_semantic" in result["namespaces"]
+        assert "semantic" in result["namespaces"]
         assert "custom" in result["namespaces"]
         assert "Document" in result["entity_types"]
         assert "CustomType" in result["entity_types"]

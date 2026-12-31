@@ -13,6 +13,7 @@ Comprehensive reference for the mnemonic Python library modules.
 - [Overview](#overview)
 - [Core Modules](#core-modules)
   - [paths](#paths) - Path resolution and filesystem layout
+  - [namespaces](#namespaces) - The two spellings of a namespace
   - [config](#config) - Configuration management
   - [memory_reader](#memory_reader) - Memory file parsing
   - [migrate_filenames](#migrate_filenames) - Memory file migration utilities
@@ -53,11 +54,46 @@ Centralized path resolution for all mnemonic memory operations. Provides single 
 from lib.paths import PathResolver, Scope
 
 resolver = PathResolver()
-memory_dir = resolver.get_memory_dir("_semantic/decisions", Scope.PROJECT)
+memory_dir = resolver.get_memory_dir("semantic/decisions", Scope.PROJECT)
 memory_dir.mkdir(parents=True, exist_ok=True)
 ````
 
+`get_memory_dir()` never returns a folder with an underscore before the base type: `"_semantic/decisions"` gives the same folder as `"semantic/decisions"`. `get_search_paths()` with a namespace returns both folders that exist, the new one first, so that memories saved before are still found.
+
 **See Also**: [ADR-009: Unified Path Resolution](../adr/ADR-009-unified-path-resolution.md)
+
+---
+
+### namespaces
+
+**File**: `lib/namespaces.py`
+
+The two spellings of a namespace. A namespace is written without an underscore before its base type: `semantic/decisions`. The older spelling, `_semantic/decisions`, names the same namespace and stays valid. Use these functions wherever two namespaces are compared or a folder is read.
+
+**Key Functions**:
+
+| Function | Result |
+|----------|--------|
+| `canonical_namespace(namespace)` | The spelling to write: `"_semantic/decisions"` gives `"semantic/decisions"` |
+| `legacy_namespace(namespace)` | The older spelling: `"semantic/decisions"` gives `"_semantic/decisions"` |
+| `namespace_spellings(namespace)` | Both spellings, the one to write first. Use it to read folders |
+| `same_namespace(first, second)` | `True` if both name one namespace, whatever their spelling |
+| `canonical_namespaces(namespaces)` | The list in the spelling to write, each namespace once |
+
+Only the base types `semantic`, `episodic` and `procedural` are concerned. A custom namespace and the visibility prefixes `_public`, `_shared`, `_local` and `_system` are returned unchanged.
+
+**Quick Example**:
+
+````python
+from lib.namespaces import canonical_namespace, namespace_spellings, same_namespace
+
+canonical_namespace("_semantic/decisions")   # "semantic/decisions"
+namespace_spellings("semantic/decisions")    # ["semantic/decisions", "_semantic/decisions"]
+same_namespace("_episodic/blockers", "episodic/blockers")  # True
+canonical_namespace("_shared/notes")         # "_shared/notes"
+````
+
+**See Also**: [ADR-012: Namespaces Without an Underscore](../adr/ADR-012-namespaces-without-an-underscore.md)
 
 ---
 
@@ -318,7 +354,7 @@ results = search_memories("authentication", max_results=5)
 scored = find_related_memories_scored(
     title="API Authentication Design",
     tags=["security", "api"],
-    namespace="_semantic/decisions",
+    namespace="semantic/decisions",
     content_keywords=["JWT", "OAuth"],
     max_results=10
 )
@@ -339,7 +375,7 @@ Memories are scored based on multiple signals:
 
 | Signal | Weight | Description |
 |--------|--------|-------------|
-| Same cognitive type | 30 | Both in `_semantic/*`, `_episodic/*`, etc. |
+| Same cognitive type | 30 | Both in `semantic/*`, `episodic/*`, etc. |
 | Exact namespace match | 20 | Same sub-namespace (e.g., `decisions`) |
 | Tag overlap | 20/tag | Shared tags |
 | Title keyword match | 15/keyword | Keywords in title |
@@ -382,7 +418,7 @@ Semantic search with relevance scoring.
 results = find_related_memories_scored(
     title="PostgreSQL migration",
     tags=["database", "migration"],
-    namespace="_procedural/migrations",
+    namespace="procedural/migrations",
     content_keywords=["schema", "version"],
     max_results=5
 )
@@ -637,7 +673,7 @@ namespaces = load_ontology_namespaces()
 # Validate memory
 is_valid, errors = validate_memory_against_ontology(
     memory_type="semantic",
-    namespace="_semantic/decisions"
+    namespace="semantic/decisions"
 )
 
 # Get ontology file path
@@ -763,7 +799,7 @@ resolver = PathResolver()
 results = find_related_memories_scored(
     title="API Authentication",
     tags=["security", "api"],
-    namespace="_semantic/decisions"
+    namespace="semantic/decisions"
 )
 
 # Read summaries
@@ -793,7 +829,7 @@ def test_resolver(tmp_path):
     return PathResolver(context)
 
 def test_memory_operations(test_resolver):
-    memory_dir = test_resolver.get_memory_dir("_semantic/decisions", Scope.PROJECT)
+    memory_dir = test_resolver.get_memory_dir("semantic/decisions", Scope.PROJECT)
     assert memory_dir.parent.name == "mnemonic"
 ````
 
@@ -804,6 +840,7 @@ def test_memory_operations(test_resolver):
 | Module | Primary Use Case | Key Functions |
 |--------|------------------|---------------|
 | `paths.py` | Path resolution | `get_memory_dir()`, `get_search_paths()` |
+| `namespaces.py` | Namespace spelling | `canonical_namespace()`, `same_namespace()` |
 | `config.py` | Configuration | `get_memory_root()`, `MnemonicConfig.load()` |
 | `memory_reader.py` | Parsing | `get_memory_metadata()`, `get_memory_summary()` |
 | `migrate_filenames.py` | File migration | `migrate_all()`, `migrate_file()`, `is_migration_complete()` |
@@ -816,6 +853,9 @@ def test_memory_operations(test_resolver):
 ````python
 # Paths
 from lib.paths import PathResolver, Scope, get_memory_dir
+
+# Namespace spelling
+from lib.namespaces import canonical_namespace, namespace_spellings, same_namespace
 
 # Config
 from lib.config import get_memory_root

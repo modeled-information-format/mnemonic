@@ -75,7 +75,7 @@ cp skills/ontology/fallback/ontologies/examples/software-engineering.ontology.ya
 ### 2. Capture a memory with a hierarchical namespace
 
 ```bash
-/mnemonic:capture _semantic/entities "PostgreSQL Database"
+/mnemonic:capture semantic/entities "PostgreSQL Database"
 ```
 
 When you mention PostgreSQL, Claude will suggest creating a `technology` entity
@@ -95,9 +95,11 @@ Namespaces use a hierarchical path format: `{top-level}/{sub-namespace}`
 
 **Base namespaces (from the Modeled Information Format, MIF):**
 
-- Semantic: `_semantic/decisions`, `_semantic/knowledge`, `_semantic/entities`
-- Episodic: `_episodic/incidents`, `_episodic/sessions`, `_episodic/blockers`
-- Procedural: `_procedural/runbooks`, `_procedural/patterns`, `_procedural/migrations`
+- Semantic: `semantic/decisions`, `semantic/knowledge`, `semantic/entities`
+- Episodic: `episodic/incidents`, `episodic/sessions`, `episodic/blockers`
+- Procedural: `procedural/runbooks`, `procedural/patterns`, `procedural/migrations`
+
+A base type has no underscore before it. The older spelling, such as `_semantic/decisions`, names the same namespace: an ontology or a memory that uses it stays valid, and mnemonic lists the namespace once, as `semantic/decisions`.
 
 **Custom namespaces extend the hierarchy:**
 

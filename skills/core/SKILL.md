@@ -33,26 +33,26 @@ Memory system operations. See `references/` for full documentation.
 
 ### Capture Triggers (silently capture when user says):
 
-**Decisions** (namespace: _semantic/decisions):
+**Decisions** (namespace: semantic/decisions):
 - "I've decided", "let's use", "we're going with"
 - "we'll use", "I'm choosing", "going forward with"
 - "the decision is", "we chose", "decided on"
 
-**Learnings** (namespace: _semantic/knowledge):
+**Learnings** (namespace: semantic/knowledge):
 - "I learned", "turns out", "discovered that"
 - "TIL", "gotcha", "found out", "realized"
 - "the root cause was", "it was because"
 
-**Patterns** (namespace: _procedural/patterns):
+**Patterns** (namespace: procedural/patterns):
 - "always use", "never do", "when X do Y"
 - "the pattern is", "we should always", "convention is"
 - "standard approach", "best practice here"
 
-**Blockers** (namespace: _episodic/sessions/blockers):
+**Blockers** (namespace: episodic/sessions/blockers):
 - "I'm stuck on", "blocked by", "can't figure out"
 - "hitting a wall", "the problem is", "struggling with"
 
-**Context** (namespace: _semantic/knowledge):
+**Context** (namespace: semantic/knowledge):
 - "important to know", "keep in mind", "context is"
 - "background", "constraint", "requirement"
 
@@ -105,7 +105,9 @@ find ${MNEMONIC_ROOT} -name "*.memory.md" -mtime -7 -exec basename {} \;
 /mnemonic:capture {namespace} "{title}"
 ```
 
-Namespaces: `_semantic/decisions` | `_semantic/knowledge` | `_procedural/patterns` | `_episodic/blockers` | `_episodic/sessions`
+Namespaces: `semantic/decisions` | `semantic/knowledge` | `procedural/patterns` | `episodic/blockers` | `episodic/sessions`
+
+Write a namespace without an underscore before its base type. Memories saved before may be in `_semantic/`, `_episodic/` or `_procedural/` folders, with that spelling in `namespace:`. They are the same namespaces: read both, and leave those files where they are.
 
 **MANDATORY: Before creating any memory, check for duplicates:**
 
@@ -139,9 +141,9 @@ DATE=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 ```
 
 **Type must match namespace path:**
-- `_semantic/*` → `type: semantic`
-- `_procedural/*` → `type: procedural`
-- `_episodic/*` → `type: episodic`
+- `semantic/*` → `type: semantic`
+- `procedural/*` → `type: procedural`
+- `episodic/*` → `type: episodic`
 
 Then create the file with the real generated values:
 
@@ -150,7 +152,7 @@ Then create the file with the real generated values:
 id: <the real UUID generated above>
 title: "Your actual title here"
 type: semantic
-namespace: _semantic/decisions
+namespace: semantic/decisions
 created: <the real DATE generated above>
 temporal:
   validFrom: <the real DATE generated above>
@@ -172,10 +174,10 @@ Content here.
 ```
 
 Half-life defaults:
-- `_semantic/decisions`: P180D (long-lived)
-- `_semantic/knowledge`: P90D
-- `_procedural/patterns`: P180D (long-lived)
-- `_episodic/*`: P30D (fast decay)
+- `semantic/decisions`: P180D (long-lived)
+- `semantic/knowledge`: P90D
+- `procedural/patterns`: P180D (long-lived)
+- `episodic/*`: P30D (fast decay)
 
 ## References
 

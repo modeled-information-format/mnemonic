@@ -20,13 +20,13 @@ Examples:
     # Get memory file path
     resolver = PathResolver()
     path = resolver.get_memory_path(
-        namespace="_semantic/decisions",
+        namespace="semantic/decisions",
         scope="project"
     )
 
     # Get search paths for recall
     paths = resolver.get_search_paths(
-        namespace="_semantic/decisions",
+        namespace="semantic/decisions",
         include_project=True
     )
 """
@@ -38,6 +38,7 @@ from pathlib import Path
 from typing import List, Optional
 
 from lib.config import MnemonicConfig
+from lib.namespaces import canonical_namespace, namespace_spellings
 
 # MIF 1.4.2 ontology directory, relative to a project root or the home
 # directory (spec section 10.8.5: `.mif/ontologies/` and `~/.mif/ontologies/`).
@@ -134,25 +135,30 @@ class PathResolver:
         Get directory for storing memories.
 
         Args:
-            namespace: Hierarchical namespace (e.g., "_semantic/decisions")
+            namespace: Hierarchical namespace (e.g., "semantic/decisions").
+                The older spelling "_semantic/decisions" names the same
+                namespace, and gives the same directory.
             scope: Memory scope (user, project, or org)
 
         Returns:
-            Path to memory directory
+            Path to memory directory. It never has an underscore before the
+            base type. Memories saved before under "_semantic/" stay there;
+            get_search_paths() returns both directories.
 
         Examples:
             # LEGACY scheme, project scope
-            get_memory_dir("_semantic/decisions", Scope.PROJECT)
+            get_memory_dir("semantic/decisions", Scope.PROJECT)
             # => ./.claude/mnemonic/semantic/decisions
 
             # V2 scheme, project scope
-            get_memory_dir("_semantic/decisions", Scope.PROJECT)
+            get_memory_dir("semantic/decisions", Scope.PROJECT)
             # => {memory_root}/{org}/{project}/semantic/decisions
 
             # V2 scheme, org scope
-            get_memory_dir("_semantic/decisions", Scope.ORG)
+            get_memory_dir("semantic/decisions", Scope.ORG)
             # => {memory_root}/{org}/semantic/decisions
         """
+        namespace = canonical_namespace(namespace)
         if self.context.scheme == PathScheme.LEGACY:
             return self._get_legacy_memory_dir(namespace, scope)
         else:
@@ -193,8 +199,11 @@ class PathResolver:
         2. Organization-wide memories (V2 only)
         3. User cross-project memories
 
+        A namespace is searched in both spellings: "semantic/decisions" and
+        the older "_semantic/decisions" are one namespace in two directories.
+
         Args:
-            namespace: Optional namespace filter
+            namespace: Optional namespace filter, in either spelling
             include_user: Include user-scope paths
             include_project: Include project-scope paths
             include_org: Include org-scope paths (V2 only)
@@ -373,28 +382,16 @@ class PathResolver:
         paths = []
 
         if include_project:
-            project_base = self.context.project_dir / ".claude" / "mnemonic"
-            if namespace:
-                paths.append(project_base / namespace)
-            else:
-                paths.append(project_base)
+            paths.extend(_namespace_dirs(self.context.project_dir / ".claude" / "mnemonic", namespace))
 
         if include_user:
             user_base = self.context.memory_root
 
             # Org-specific memories
-            org_base = user_base / self.context.org
-            if namespace:
-                paths.append(org_base / namespace)
-            else:
-                paths.append(org_base)
+            paths.extend(_namespace_dirs(user_base / self.context.org, namespace))
 
             # Default fallback
-            default_base = user_base / "default"
-            if namespace:
-                paths.append(default_base / namespace)
-            else:
-                paths.append(default_base)
+            paths.extend(_namespace_dirs(user_base / "default", namespace))
 
         return [p for p in paths if p.exists()]
 
@@ -424,28 +421,27 @@ class PathResolver:
 
         # Project-specific (highest priority)
         if include_project:
-            project_base = base / self.context.project
-            if namespace:
-                paths.append(project_base / namespace)
-            else:
-                paths.append(project_base)
+            paths.extend(_namespace_dirs(base / self.context.project, namespace))
 
         # Org-wide
         if include_org:
-            if namespace:
-                paths.append(base / namespace)
-            else:
-                paths.append(base)
+            paths.extend(_namespace_dirs(base, namespace))
 
         # Default fallback (for backward compatibility)
         if include_user:
-            default_base = self.context.memory_root / "default"
-            if namespace:
-                paths.append(default_base / namespace)
-            else:
-                paths.append(default_base)
+            paths.extend(_namespace_dirs(self.context.memory_root / "default", namespace))
 
         return [p for p in paths if p.exists()]
+
+
+def _namespace_dirs(base: Path, namespace: Optional[str]) -> List[Path]:
+    """Directories of a namespace below ``base``: one for each spelling, the one to write first.
+
+    Without a namespace, ``base`` itself.
+    """
+    if not namespace:
+        return [base]
+    return [base / spelling for spelling in namespace_spellings(namespace)]
 
 
 # Helper functions for context detection

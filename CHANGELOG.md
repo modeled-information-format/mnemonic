@@ -7,6 +7,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **[Namespaces]**: A namespace is written without an underscore before its
+  base type: `semantic/decisions`, not `_semantic/decisions`. New memories are
+  saved under `semantic/`, `episodic/` and `procedural/`. Hints, messages and
+  the documentation use this spelling. **Memories saved before stay where they
+  are and are still found:** both spellings name one namespace, in a memory, in
+  an ontology and in a filter, and a search of a namespace reads both folders.
+  Nothing warns of the older spelling, and there is nothing to migrate. A store
+  that was used before now has two folders for a namespace, for example
+  `_semantic/decisions/` and `semantic/decisions/`. The visibility prefixes
+  `_public`, `_shared`, `_local` and `_system` keep their underscore. See
+  [ADR-012](docs/adr/ADR-012-namespaces-without-an-underscore.md)
+  - `lib/namespaces.py` is new: `canonical_namespace`, `legacy_namespace`,
+    `namespace_spellings`, `same_namespace` and `canonical_namespaces`
+  - `PathResolver.get_memory_dir()` returns the folder without the underscore
+    for either spelling. `get_search_paths()` with a namespace returns both
+    folders that exist
+  - `load_ontology_namespaces()`, `load_file_patterns()`,
+    `load_content_patterns()`, `get_ontology_info()` and the ontology skill's
+    registry and loader give namespaces without the underscore, whatever the
+    ontology writes. A caller that compared them with `"_semantic/..."` has to
+    use `same_namespace()` or the new spelling
+
+### Fixed
+
+- **[Namespaces]**: `semantic/x` and `_semantic/x` are compared as one
+  namespace, as MIF section 10.2 asks. Before, a namespace from an ontology
+  that wrote `semantic` stood beside the built-in `_semantic` names as another
+  one, and a memory in one spelling was not matched by a search or a filter in
+  the other
+- **[Custodian]**: the project of a memory is found for a folder in either
+  spelling when orphans are linked
+- **[Search skill]**: the example for a namespace with text used `--path`,
+  which `rg` does not have. It uses `--glob` now
+
 ### Removed
 
 - **CI**: the `claude-code-review.yml` workflow. Automatic review of pull

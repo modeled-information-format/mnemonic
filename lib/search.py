@@ -15,10 +15,11 @@ from pathlib import Path
 from typing import Optional
 
 from lib.memory_reader import get_memory_metadata
+from lib.namespaces import canonical_namespace, same_namespace
 from lib.paths import get_all_memory_roots_with_legacy
 
 # Scoring weights for find_related_memories_scored
-SCORE_NAMESPACE_TYPE = 30  # Same top-level cognitive type (e.g., both _semantic/*)
+SCORE_NAMESPACE_TYPE = 30  # Same top-level cognitive type (e.g., both semantic/*)
 SCORE_NAMESPACE_EXACT = 20  # Exact sub-namespace match
 SCORE_TAG_OVERLAP = 20  # Per shared tag
 SCORE_TITLE_KEYWORD = 15  # Per shared title keyword
@@ -167,6 +168,9 @@ def find_memories_for_context(context: dict) -> list[str]:
         return []
 
     for namespace in context["namespaces"]:
+        # Without the underscore, the pattern also finds memories that hold the
+        # older spelling: "semantic/decisions" is part of "_semantic/decisions".
+        namespace = canonical_namespace(namespace)
         try:
             cmd = ["rg", "-l", f"namespace:.*{namespace}", "--glob", "*.memory.md", "--max-count", "1"] + existing_paths
 
@@ -305,7 +309,8 @@ def find_related_memories_scored(
     Args:
         title: Memory title to find related memories for.
         tags: List of tags to match against.
-        namespace: Namespace to match against (e.g., "_semantic/decisions").
+        namespace: Namespace to match against (e.g., "semantic/decisions").
+            The older spelling "_semantic/decisions" matches the same memories.
         content_keywords: Additional content keywords to search for.
         max_results: Maximum number of results to return.
 
@@ -369,16 +374,18 @@ def find_related_memories_scored(
 
         # Namespace scoring
         if namespace and metadata.get("namespace"):
-            candidate_ns = metadata["namespace"]
-            # Same top-level namespace (e.g., both _semantic/*)
-            if candidate_ns.split("/")[0] == namespace.split("/")[0]:
+            # A memory saved before may hold the older spelling, "_semantic/decisions"
+            candidate_ns = canonical_namespace(metadata["namespace"])
+            wanted_ns = canonical_namespace(namespace)
+            # Same top-level namespace (e.g., both semantic/*)
+            if candidate_ns.split("/")[0] == wanted_ns.split("/")[0]:
                 score += SCORE_NAMESPACE_TYPE
-                match_reasons.append(f"Same type: {namespace.split('/')[0]}")
+                match_reasons.append(f"Same type: {wanted_ns.split('/')[0]}")
 
                 # Same sub-namespace (exact match)
-                if candidate_ns == namespace:
+                if candidate_ns == wanted_ns:
                     score += SCORE_NAMESPACE_EXACT
-                    match_reasons.append(f"Same namespace: {namespace}")
+                    match_reasons.append(f"Same namespace: {wanted_ns}")
 
         # Tag overlap scoring
         if tags and metadata.get("tags"):
@@ -493,9 +500,9 @@ def find_duplicates(
 
         # Filter by namespace if specified
         if namespace and metadata.get("namespace"):
-            candidate_ns = metadata["namespace"]
-            # Must share at least the top-level cognitive type
-            if candidate_ns.split("/")[0] != namespace.split("/")[0]:
+            candidate_ns = canonical_namespace(metadata["namespace"])
+            # Must share at least the top-level cognitive type, in either spelling
+            if candidate_ns.split("/")[0] != canonical_namespace(namespace).split("/")[0]:
                 continue
 
         candidate_keywords = set(_extract_keywords(metadata.get("title", "")))
@@ -563,18 +570,18 @@ def infer_relationship_type(
 
     # Compare namespaces
     target_namespace = target_metadata.get("namespace", "")
-    same_namespace = source_namespace == target_namespace
-    source_top = source_namespace.split("/")[0] if source_namespace else ""
-    target_top = target_namespace.split("/")[0] if target_namespace else ""
+    same_ns = same_namespace(source_namespace, target_namespace)
+    source_top = canonical_namespace(source_namespace).split("/")[0] if source_namespace else ""
+    target_top = canonical_namespace(target_namespace).split("/")[0] if target_namespace else ""
 
     # Apply decision tree (most specific first)
-    if same_namespace and overlap_ratio > 0.7:
+    if same_ns and overlap_ratio > 0.7:
         return "Supersedes"
-    elif same_namespace and overlap_ratio >= 0.5:
+    elif same_ns and overlap_ratio >= 0.5:
         return "ConflictsWith"
-    elif source_top == "_procedural" and target_top == "_semantic" and overlap_ratio > 0.3:
+    elif source_top == "procedural" and target_top == "semantic" and overlap_ratio > 0.3:
         return "Implements"
-    elif not same_namespace and overlap_ratio > 0.3:
+    elif not same_ns and overlap_ratio > 0.3:
         return "DerivedFrom"
     else:
         return "RelatesTo"

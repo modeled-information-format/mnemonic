@@ -403,8 +403,8 @@ EOF
 2. **Limit search scope:**
 
    ````bash
-   # Search specific namespace only
-   rg "term" $MNEMONIC_ROOT/*/_semantic/decisions --glob "*.memory.md"
+   # Search specific namespace only ("*semantic" also takes the older folder "_semantic")
+   rg "term" $MNEMONIC_ROOT/*/*semantic/decisions --glob "*.memory.md"
    ````
 
 3. **Use indexed search:**

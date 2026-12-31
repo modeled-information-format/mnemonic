@@ -224,6 +224,8 @@ Mnemonic uses a cognitive triad namespace hierarchy:
 | | `patterns/` | Code conventions, testing strategies |
 | | `migrations/` | Migration steps, upgrade procedures |
 
+A namespace has no underscore before its base type: `semantic/decisions`. Earlier versions wrote `_semantic/decisions`, also as the folder name. Both name the same namespace. Mnemonic saves new memories under `semantic/`, `episodic/` and `procedural/`, and still finds everything under the older folders. It moves no file, and you need to do nothing. See [ADR-012](docs/adr/ADR-012-namespaces-without-an-underscore.md).
+
 ## Custom Ontologies
 
 Extend mnemonic with domain-specific entity types, relationships, and discovery:
@@ -323,8 +325,8 @@ Mnemonic provides both traditional keyword search and semantic vector search.
 # Full-text search
 rg -i "authentication" ${MNEMONIC_ROOT}/ --glob "*.memory.md"
 
-# By namespace
-rg "pattern" ${MNEMONIC_ROOT}/*/_semantic/decisions/ --glob "*.memory.md"
+# By namespace ("*semantic" also takes the older folder "_semantic")
+rg "pattern" ${MNEMONIC_ROOT}/*/*semantic/decisions/ --glob "*.memory.md"
 
 # By tag
 rg -l "^  - security" ${MNEMONIC_ROOT}/ --glob "*.memory.md"
