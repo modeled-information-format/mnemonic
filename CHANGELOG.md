@@ -40,6 +40,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the other
 - **[Custodian]**: the project of a memory is found for a folder in either
   spelling when orphans are linked
+- **[Namespaces]**: an organization, a project or a folder above the store
+  that is named `semantic`, `episodic` or `procedural` is no longer taken for
+  the base-type folder of a memory. The custodian found the wrong project for
+  such a memory, and the session start counted it under the wrong base type
+- **[Capture]**: `/mnemonic:capture` merges into a memory with the same slug
+  that was saved before in the older folder, such as `_semantic/decisions/`,
+  and does not write a second file
+- **[Ontology skill]**: only a base type is read in the older spelling when a
+  type hint is looked up, so `shared` and `_shared` stay two names
 - **[Search skill]**: the example for a namespace with text used `--path`,
   which `rg` does not have. It uses `--glob` now
 

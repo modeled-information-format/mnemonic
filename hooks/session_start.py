@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from lib.config import get_memory_root
 from lib.memory_reader import get_memory_summary
-from lib.namespaces import canonical_namespace
+from lib.namespaces import BASE_TYPES, canonical_namespace
 from lib.ontology import get_ontology_info, load_ontology_namespaces
 from lib.paths import (
     Scope,
@@ -85,10 +85,16 @@ def count_memories_by_namespace() -> dict:
         if not base_path.exists():
             continue
         for memory_file in base_path.rglob("*.memory.md"):
-            parts = memory_file.parts
-            for part in parts:
-                # A folder saved before may be "_semantic": it counts as "semantic"
-                part = canonical_namespace(part)
+            # A folder saved before may be "_semantic": it counts as "semantic"
+            parts = [canonical_namespace(part) for part in memory_file.parts]
+            # Start at the base-type folder of the memory, which is the last
+            # one in the path. An organization, a project or a folder above
+            # the store may have the same name as a base type.
+            start = 0
+            for index, part in enumerate(parts):
+                if part in BASE_TYPES:
+                    start = index
+            for part in parts[start:]:
                 if part in all_namespaces:
                     counts[part] = counts.get(part, 0) + 1
                     break

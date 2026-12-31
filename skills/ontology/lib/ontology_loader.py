@@ -19,7 +19,7 @@ try:
 except ImportError:
     yaml = None
 
-from .ontology_registry import DiscoveryPattern, canonical_namespace
+from .ontology_registry import _BASE_TYPES, DiscoveryPattern, canonical_namespace
 
 logger = logging.getLogger(__name__)
 
@@ -278,8 +278,9 @@ class OntologyLoader:
         current = base.namespaces
 
         for index, part in enumerate(parts):
-            if index == 0 and part not in current and f"_{part}" in current:
-                # The ontology writes the older spelling of the base type
+            if index == 0 and part in _BASE_TYPES and part not in current and f"_{part}" in current:
+                # The ontology writes the older spelling of the base type.
+                # Any other name is taken as written: "shared" is not "_shared".
                 part = f"_{part}"
             if part in current:
                 ns_data = current[part]

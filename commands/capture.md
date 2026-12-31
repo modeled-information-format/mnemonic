@@ -164,17 +164,31 @@ PROJECT=$(git remote get-url origin 2>/dev/null | sed -E 's|.*/([^/]+)\.git$|\1|
 #                 {org}/{namespace}/ for org scope (when --scope org)
 if [ "$SCOPE" = "org" ]; then
     # Org-wide memory (shared across projects in org)
-    MEMORY_DIR="${MNEMONIC_ROOT}/${ORG}/${NAMESPACE}"
+    BASE_DIR="${MNEMONIC_ROOT}/${ORG}"
 else
     # Project-specific memory (default)
-    MEMORY_DIR="${MNEMONIC_ROOT}/${ORG}/${PROJECT}/${NAMESPACE}"
+    BASE_DIR="${MNEMONIC_ROOT}/${ORG}/${PROJECT}"
 fi
 
-mkdir -p "$MEMORY_DIR"
+MEMORY_DIR="${BASE_DIR}/${NAMESPACE}"
 MEMORY_FILE="${MEMORY_DIR}/${SLUG}.memory.md"
+
+# A memory with this slug may have been saved before in the older folder, with
+# an underscore before the base type ("_semantic/decisions"). Then that file is
+# the one to merge into: do not write a second file with the same slug.
+case "$NAMESPACE" in
+    semantic|semantic/*|episodic|episodic/*|procedural|procedural/*)
+        OLDER_FILE="${BASE_DIR}/_${NAMESPACE}/${SLUG}.memory.md"
+        if [ ! -f "$MEMORY_FILE" ] && [ -f "$OLDER_FILE" ]; then
+            MEMORY_FILE="$OLDER_FILE"
+        fi
+        ;;
+esac
+
+mkdir -p "$(dirname "$MEMORY_FILE")"
 ```
 
-**If `$MEMORY_FILE` already exists:** This memory will be merged with the existing file. Read the existing content, combine it with the new content under a `## Merged Content` separator, and keep the existing file's `id:` and `created:` fields. Update the `modified:` timestamp to now.
+**If `$MEMORY_FILE` already exists, in the new folder or in the older one:** This memory will be merged with the existing file. Read the existing content, combine it with the new content under a `## Merged Content` separator, and keep the existing file's `id:`, `created:` and `namespace:` fields. Update the `modified:` timestamp to now.
 
 ### Step 5: Format Tags
 

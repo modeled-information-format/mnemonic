@@ -111,6 +111,7 @@ A namespace is written without an underscore before its base type, and both spel
 
 - A store that was used before has two folders for one namespace: `_semantic/decisions/` with the older memories and `semantic/decisions/` with the new ones
 - Shell commands in the guides that name a folder must take both, for example with `*semantic`
+- A project that is itself named `semantic`, `episodic` or `procedural` has the same folder as the organization-wide namespace of that name, `{org}/semantic/`, so its memories and the organization's are not kept apart. Before, the organization-wide folder was `{org}/_semantic/`. Mnemonic does not guard against such a project name
 
 ### Neutral
 
