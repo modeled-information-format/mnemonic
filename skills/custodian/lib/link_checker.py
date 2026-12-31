@@ -340,12 +340,16 @@ def _extract_keywords(text: str) -> Set[str]:
 
 
 def _get_project_from_path(path: Path) -> str:
-    """Extract project name from memory path (first dir after org root)."""
+    """Extract project name from memory path: the dir above the cognitive triad dir.
+
+    The cognitive triad dir is "semantic", "procedural" or "episodic", or the
+    older "_semantic" and so on. The last such dir in the path is taken: an
+    organization, a project or a folder above the store may have the same
+    name as a base type, and stands further left.
+    """
     parts = path.parts
-    # Find the cognitive triad dir and take one before. It is "semantic",
-    # "procedural" or "episodic", or the older "_semantic" and so on.
-    for i, part in enumerate(parts):
-        if canonical_namespace(part) in BASE_TYPES:
+    for i in range(len(parts) - 1, -1, -1):
+        if canonical_namespace(parts[i]) in BASE_TYPES:
             return parts[i - 1] if i > 0 else ""
     return ""
 

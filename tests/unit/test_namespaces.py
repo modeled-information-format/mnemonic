@@ -81,11 +81,16 @@ def _load_tool(name: str):
     return module
 
 
-def _memory(path: Path, namespace: str, title: str = "Use PostgreSQL for storage") -> Path:
+def _memory(
+    path: Path,
+    namespace: str,
+    title: str = "Use PostgreSQL for storage",
+    uid: str = "11111111-1111-4111-8111-111111111111",
+) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
         "---\n"
-        "id: 11111111-1111-4111-8111-111111111111\n"
+        f"id: {uid}\n"
         "type: semantic\n"
         f"namespace: {namespace}\n"
         "created: 2026-01-01T00:00:00Z\n"
@@ -388,6 +393,38 @@ class TestSessionStart:
 
         assert counts == {"semantic": 2, "episodic": 1}
 
+    @pytest.mark.parametrize("name", ["semantic", "episodic", "procedural"])
+    def test_an_organization_or_project_named_like_a_base_type_is_not_counted(self, tmp_path, name):
+        sys.path.insert(0, str(project_root / "hooks"))
+        import session_start
+
+        # A folder above the store, the organization and the project all have the name
+        store = tmp_path / name / "store"
+        _memory(store / name / name / "_episodic" / "blockers" / "a.memory.md", "_episodic/blockers")
+        _memory(store / name / name / "procedural" / "patterns" / "b.memory.md", "procedural/patterns")
+        _memory(store / name / "proj" / "semantic" / "decisions" / "c.memory.md", "semantic/decisions")
+        _memory(store / name / "_semantic" / "knowledge" / "d.memory.md", "_semantic/knowledge")
+
+        with patch.object(session_start, "get_all_memory_roots_with_legacy", return_value=[store]), patch.object(
+            session_start, "load_ontology_namespaces", return_value=["semantic", "episodic", "procedural"]
+        ):
+            counts = session_start.count_memories_by_namespace()
+
+        assert counts == {"episodic": 1, "procedural": 1, "semantic": 2}
+
+    def test_a_custom_namespace_without_base_type_is_still_counted(self, tmp_path):
+        sys.path.insert(0, str(project_root / "hooks"))
+        import session_start
+
+        _memory(tmp_path / "org" / "proj" / "glossary" / "a.memory.md", "glossary")
+
+        with patch.object(session_start, "get_all_memory_roots_with_legacy", return_value=[tmp_path]), patch.object(
+            session_start, "load_ontology_namespaces", return_value=["semantic", "glossary"]
+        ):
+            counts = session_start.count_memories_by_namespace()
+
+        assert counts == {"glossary": 1}
+
     def test_relevant_memories_are_found_in_both_spellings(self, tmp_path):
         sys.path.insert(0, str(project_root / "hooks"))
         import session_start
@@ -412,6 +449,66 @@ class TestCustodian:
         from skills.custodian.lib.link_checker import _get_project_from_path
 
         assert _get_project_from_path(Path("/store/org/proj/_shared/a.memory.md")) == ""
+
+    @pytest.mark.parametrize(
+        "path, project",
+        [
+            # The organization is named like a base type
+            ("root/semantic/proj/_episodic/blockers/b.memory.md", "proj"),
+            ("root/semantic/proj/episodic/blockers/b.memory.md", "proj"),
+            ("root/_procedural/proj/semantic/decisions/b.memory.md", "proj"),
+            # The project is named like a base type
+            ("root/org/semantic/_episodic/blockers/b.memory.md", "semantic"),
+            ("root/org/episodic/episodic/blockers/b.memory.md", "episodic"),
+            ("root/org/procedural/_procedural/patterns/b.memory.md", "procedural"),
+            # A folder above the store, the organization and the project
+            ("/home/semantic/store/episodic/procedural/_semantic/decisions/b.memory.md", "procedural"),
+        ],
+    )
+    def test_the_project_is_found_below_a_folder_named_like_a_base_type(self, path, project):
+        from skills.custodian.lib.link_checker import _get_project_from_path
+
+        assert _get_project_from_path(Path(path)) == project
+
+    def test_an_orphan_is_linked_across_the_two_spellings(self, tmp_path):
+        """The orphan holds the older spelling, the others the new one.
+
+        The project has three memories, so a link needs 30 points: the same
+        project (20) is not enough without the same base type (15). Titles and
+        tags share nothing.
+        """
+        pytest.importorskip("ruamel.yaml")
+        from skills.custodian.lib.link_checker import LinkIndex, link_orphans
+        from skills.custodian.lib.report import Report
+
+        project = tmp_path / "org" / "proj"
+        orphan = _memory(
+            project / "_semantic" / "decisions" / "a.memory.md",
+            "_semantic/decisions",
+            title="Alpha",
+            uid="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        )
+        other = _memory(
+            project / "semantic" / "decisions" / "b.memory.md",
+            "semantic/decisions",
+            title="Bravo",
+            uid="bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        )
+        _memory(
+            project / "procedural" / "patterns" / "c.memory.md",
+            "procedural/patterns",
+            title="Charlie",
+            uid="cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+        )
+        index = LinkIndex()
+        index.build([tmp_path])
+        report = Report("test")
+
+        assert link_orphans(index, [orphan], report) == 1
+
+        assert [f.message for f in report.findings] == ["Linked to b.memory.md (score=45)"]
+        assert "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb" in orphan.read_text()
+        assert "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" in other.read_text()
 
 
 class TestOntologySkill:
@@ -465,6 +562,27 @@ class TestOntologySkill:
         loader = OntologyLoader(plugin_root=project_root / "skills" / "ontology")
 
         assert loader.get_namespace_type_hint(asked) == "procedural"
+
+    def test_the_loader_takes_only_a_base_type_in_the_older_spelling(self, tmp_path):
+        """ "shared" and "_shared" stay two names: only a base type has two spellings."""
+        from skills.ontology.lib.ontology_loader import OntologyLoader
+
+        ontologies = tmp_path / "fallback" / "ontologies"
+        ontologies.mkdir(parents=True)
+        (ontologies / "mif-base.ontology.yaml").write_text(
+            "ontology:\n  id: base\n  version: '1.0.0'\n"
+            "namespaces:\n"
+            "  _shared:\n    type_hint: procedural\n"
+            "  _episodic:\n    type_hint: episodic\n"
+            "    children:\n      blockers:\n        type_hint: episodic\n"
+        )
+        loader = OntologyLoader(plugin_root=tmp_path)
+
+        assert loader.get_namespace_type_hint("_shared") == "procedural"
+        assert loader.get_namespace_type_hint("shared") == "semantic"  # not known: the default
+        assert loader.get_namespace_type_hint("episodic") == "episodic"
+        assert loader.get_namespace_type_hint("episodic/blockers") == "episodic"
+        assert loader.get_namespace_type_hint("_episodic/blockers") == "episodic"
 
     def test_the_loader_lists_namespaces_without_underscore(self):
         from skills.ontology.lib.ontology_loader import OntologyLoader

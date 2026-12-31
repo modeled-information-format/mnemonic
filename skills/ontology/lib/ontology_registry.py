@@ -465,7 +465,7 @@ class OntologyRegistry:
         )
 
         # Parse namespaces (including hierarchical children). An ontology may
-        # write "semantic" or "semantic"; both are registered as "semantic".
+        # write "_semantic" or "semantic"; both are registered as "semantic".
         for ns_name, ns_data in data.get("namespaces", {}).items():
             ns_name = canonical_namespace(ns_name)
             if isinstance(ns_data, str):
